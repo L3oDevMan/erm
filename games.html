@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script>(function(){try{var t=localStorage.getItem('sat-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TMX8HFTQVZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-TMX8HFTQVZ');
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Defense — SATLab</title>
+  <meta name="description" content="Word Defense: a tower-defense game for SAT Words in Context. Answer to power your towers, then play again to lock the words in." />
+  <link rel="icon" type="image/svg+xml" href="brand/satlab-icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0B1020" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100vh; }
+    body { -webkit-font-smoothing: antialiased; }
+    .page { display: flex; min-height: 100vh; flex-direction: column; }
+    .site-header { display:flex; align-items:center; justify-content:space-between; padding:0 2.5rem; height:56px; position:sticky; top:0; z-index:100; }
+    .hdr-right { display:flex; align-items:center; gap:1.5rem; }
+    .breadcrumb { font-size:13px; display:flex; align-items:center; gap:8px; }
+    .breadcrumb .crumb { cursor:pointer; }
+    .back-btn { font-size:13px; background:none; border-radius:6px; padding:6px 14px; cursor:pointer; }
+
+    .wd-wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 2.5rem 2.5rem 3.5rem; flex: 1; }
+    .wd-kicker { font: 700 12px/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+    .wd-title { margin: 10px 0 8px; font: 600 clamp(30px, 5vw, 42px)/1.1 var(--font-serif); letter-spacing: -.015em; color: var(--ink); }
+    .wd-sub { max-width: 640px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+    .wd-hidden { display: none !important; }
+
+    /* setup */
+    .wd-setup { margin-top: 28px; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); max-width: 640px; }
+    .wd-q { font: 600 22px/1.3 var(--font-serif); color: var(--ink); }
+    .wd-opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .wd-opt { position: relative; min-width: 88px; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 18px/1 var(--font-ui); cursor: pointer; }
+    .wd-opt small { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .wd-opt.on { border: 2px solid var(--accent); background: var(--accent-soft); padding: 13px 17px; }
+    .wd-opt .rec { position: absolute; top: -10px; right: 10px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; }
+    .wd-how { margin-top: 22px; display: grid; gap: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); list-style: none; counter-reset: s; }
+    .wd-how li { position: relative; padding-left: 34px; counter-increment: s; }
+    .wd-how li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--band); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .wd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 15.5px/1 var(--font-ui); cursor: pointer; }
+    .wd-btn:hover { background: var(--accent-hover); }
+    .wd-btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+    .wd-btn.ghost:hover { border-color: var(--ink); }
+    .wd-start { margin-top: 24px; }
+    .wd-prog { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+
+    /* game */
+    .wd-game { margin-top: 20px; }
+    .wd-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 14px; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--paper); font-size: 14px; color: var(--ink-2); }
+    .wd-hud b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .wd-hud .grow { flex: 1; }
+    .wd-pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 13px/1 var(--font-ui); cursor: pointer; }
+    .wd-stage { position: relative; border: 1px solid var(--line); border-radius: 0 0 14px 14px; overflow: hidden; background: var(--paper); }
+    .wd-stage canvas { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    .wd-toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13.5px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+    .wd-toast.show { opacity: 1; }
+    .wd-pause { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(11, 16, 32, .45); color: #fff; font: 600 20px/1.3 var(--font-ui); text-align: center; }
+
+    .wd-card { margin-top: 16px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+    .wd-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .wd-sent { margin-top: 10px; font: 400 20px/1.5 var(--font-serif); color: var(--ink); }
+    .wd-sent .blank { display: inline-block; min-width: 84px; border-bottom: 2px solid var(--ink); }
+    .wd-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .wd-ch { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font: 500 16px/1.2 var(--font-ui); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+    .wd-ch:hover:not(:disabled) { border-color: var(--ink); }
+    .wd-ch .k { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 12.5px; font-weight: 700; }
+    .wd-ch.ok { border: 2px solid var(--ok); background: var(--ok-soft); padding: 12px 13px; }
+    .wd-ch.bad { border: 2px solid var(--bad); background: var(--bad-soft); padding: 12px 13px; }
+    .wd-ch:disabled { cursor: default; }
+    .wd-fb { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--band); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+    .wd-fb b { color: var(--ink); }
+    .wd-fb .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .wd-fb .wd-btn { padding: 10px 16px; font-size: 14.5px; }
+
+    /* results */
+    .wd-res { margin-top: 24px; }
+    .wd-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .wd-stat { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .wd-stat b { display: block; font: 700 28px/1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .wd-stat span { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .wd-again { margin-top: 22px; padding: 22px 24px; border: 2px solid var(--accent); border-radius: 16px; background: var(--accent-soft); }
+    .wd-again h2 { font: 600 22px/1.3 var(--font-serif); color: var(--ink); }
+    .wd-again p { margin-top: 6px; font-size: 14.5px; color: var(--ink-2); }
+    .wd-again .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .wd-words { margin-top: 26px; }
+    .wd-words h3 { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 10px; }
+    .wd-wlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wd-w { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+    .wd-w b { font-size: 15.5px; color: var(--ink); }
+    .wd-w em { font-style: normal; color: var(--faint); font-size: 12.5px; margin-left: 6px; }
+    .wd-w .tag { float: right; font-size: 12px; font-weight: 700; }
+    .wd-w .tag.ok { color: var(--ok); } .wd-w .tag.mid { color: var(--warn); } .wd-w .tag.bad { color: var(--bad); }
+
+    @media (max-width: 760px) {
+      .wd-wrap { padding: 1.75rem 1rem 3rem; }
+      .site-header { padding: 0 1rem; }
+      .breadcrumb { display: none; }
+      .wd-choices, .wd-wlist { grid-template-columns: 1fr; }
+      .wd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wd-sent { font-size: 18px; }
+      .wd-hud { font-size: 13px; gap: 6px 12px; }
+    }
+  </style>
+  <link rel="stylesheet" href="theme.css?v=9" />
+  <script src="sidebar.js?v=11"></script>
+  <script src="kbd.js"></script>
+</head>
+<body>
+
+<div class="page">
+  <header class="site-header">
+    <div class="logo" onclick="window.location.href='index.html'"><img class="mark on-dark" src="brand/satlab-icon-white.svg" alt="" width="36" height="36" /><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="70" height="22" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="70" height="22" /></div>
+    <div class="hdr-right">
+      <div class="breadcrumb"><span class="crumb" onclick="window.location.href='index.html'">Home</span><span class="sep">/</span><span class="cur">SAT Games</span></div>
+      <button class="back-btn is-back" onclick="window.location.href='index.html'">Back</button>
+    </div>
+  </header>
+
+  <main class="wd-wrap">
+    <div class="wd-kicker">SAT Games · Game 1</div>
+    <h1 class="wd-title">Word Defense</h1>
+    <p class="wd-sub">Ink blots are marching on your library. Every Words in Context question you get right powers your towers. Learn the words, hold the line.</p>
+
+    <!-- 1. Setup -->
+    <section class="wd-setup" id="wd-setup">
+      <h2 class="wd-q">How many words do you want to learn?</h2>
+      <div class="wd-opts" id="wd-opts" role="radiogroup" aria-label="Number of words"></div>
+      <ol class="wd-how">
+        <li>Each word comes up in three different sentences. Pick the word that fits the blank.</li>
+        <li>A right answer zaps the blot closest to your library and earns ink.</li>
+        <li>Spend ink on the tower spots along the path. Tap a tower again to upgrade it.</li>
+        <li>Miss one and the game pauses so you can read what the word means. It comes back later.</li>
+      </ol>
+      <button class="wd-btn wd-start" id="wd-go" type="button">Start <span aria-hidden="true">→</span></button>
+      <p class="wd-prog" id="wd-prog"></p>
+    </section>
+
+    <!-- 2. Game -->
+    <section class="wd-game wd-hidden" id="wd-game" aria-label="Word Defense game">
+      <div class="wd-hud">
+        <span>Lives <b id="h-lives">10</b></span>
+        <span>Ink <b id="h-ink">0</b></span>
+        <span>Wave <b id="h-wave">1</b></span>
+        <span>Streak <b id="h-streak">0</b></span>
+        <span class="grow"></span>
+        <span><b id="h-left">0</b> questions left</span>
+        <button class="wd-pill" id="h-pause" type="button">Pause</button>
+      </div>
+      <div class="wd-stage" id="wd-stage">
+        <canvas id="wd-cv" width="960" height="540" aria-label="The game board: a path from the left to your library on the right, with tower spots beside it."></canvas>
+        <div class="wd-toast" id="wd-toast"></div>
+        <div class="wd-pause wd-hidden" id="wd-pausebox">Paused<br><span style="font-size:14px;font-weight:500">Press Pause again to keep playing</span></div>
+      </div>
+      <div class="wd-card" id="wd-card" aria-live="polite"></div>
+    </section>
+
+    <!-- 3. Results -->
+    <section class="wd-res wd-hidden" id="wd-res"></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-copy"><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="54" height="17" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="54" height="17" /><span>2025–2026</span></div><div class="footer-note">Not affiliated with College Board</div></footer>
+</div>
+
+<script src="wordbank.js?v=1"></script>
+<script src="auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const BANK = window.WORD_BANK || [];
+  const PKEY = 'sat-words';
+  const COUNTS = [10, 20, 30, 50];
+  let choice = 20;
+
+  // ── Progress: which words you've mastered (all 3 sentences right the first time) ──
+  function loadProg() { try { return JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function saveProg(p) { try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch (e) {} }
+  let prog = loadProg();
+
+  function paintSetup() {
+    const mastered = BANK.filter(w => (prog[w.word] || {}).mastered).length;
+    $('wd-opts').innerHTML = COUNTS.map(n =>
+      `<button type="button" class="wd-opt${n === choice ? ' on' : ''}" role="radio" aria-checked="${n === choice}" data-n="${n}">${n === 20 ? '<span class="rec">Recommended</span>' : ''}${n}<small>words · ${n * 3} questions</small></button>`).join('');
+    $('wd-prog').textContent = !BANK.length ? 'Couldn’t load the word list. Reload the page to try again.'
+      : mastered ? `You’ve mastered ${mastered} of ${BANK.length} words. New words come first.` : `${BANK.length} common SAT words to learn.`;
+    $('wd-go').disabled = !BANK.length;
+  }
+  $('wd-opts').addEventListener('click', e => { const b = e.target.closest('.wd-opt'); if (!b) return; choice = +b.dataset.n; paintSetup(); });
+  $('wd-go').addEventListener('click', () => startGame(pickWords(choice)));
+
+  // New words first (in bank order, most common first), then the ones you missed most, then mastered ones.
+  function pickWords(n) {
+    const score = w => { const p = prog[w.word]; return !p ? 0 : p.mastered ? 2 : 1; };
+    return BANK.map((w, i) => ({ w, i })).sort((a, b) => score(a.w) - score(b.w) || a.i - b.i).slice(0, n).map(x => x.w);
+  }
+
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ── Board geometry (logical 960×540) ──
+  const W = 960, H = 540;
+  const PATH = [[-30, 110], [220, 110], [220, 400], [480, 400], [480, 150], [740, 150], [740, 430], [905, 430]];
+  const PADS = [[110, 205], [330, 305], [330, 486], [595, 268], [610, 66], [850, 322], [630, 492], [80, 30]];
+  const SEG = []; let PATH_LEN = 0;
+  for (let i = 0; i < PATH.length - 1; i++) {
+    const [x1, y1] = PATH[i], [x2, y2] = PATH[i + 1], l = Math.hypot(x2 - x1, y2 - y1);
+    SEG.push({ x1, y1, x2, y2, l, s: PATH_LEN }); PATH_LEN += l;
+  }
+  function posAt(d) {
+    for (const s of SEG) if (d <= s.s + s.l) { const t = (d - s.s) / s.l; return [s.x1 + (s.x2 - s.x1) * t, s.y1 + (s.y2 - s.y1) * t]; }
+    const s = SEG[SEG.length - 1]; return [s.x2, s.y2];
+  }
+  const TOWER = [null, { dmg: 1, range: 120, rate: .8 }, { dmg: 1.7, range: 140, rate: .62 }, { dmg: 2.6, range: 160, rate: .48 }];
+  const COST = [3, 4, 6]; // build, upgrade to 2, upgrade to 3
+
+  // ── Game state ──
+  let G = null, raf = 0, last = 0;
+  function startGame(words) {
+    if (!words.length) return;
+    const qs = [];
+    // Round 1 uses each word's first sentence, round 2 its second, round 3 its third.
+    for (let r = 0; r < 3; r++) shuffle(words).forEach(w => { const q = w.questions[r]; if (q) qs.push({ w, q, r, retry: false }); });
+    G = {
+      words, queue: qs, total: qs.length, asked: 0, cur: null, locked: false, paused: false, hold: false,
+      lives: 10, ink: 4, wave: 0, streak: 0, best: 0, right: 0, wrong: 0,
+      per: {}, enemies: [], towers: PADS.map(() => 0), cool: PADS.map(() => 0), shots: [], zaps: [], pops: [],
+      spawnLeft: 0, spawnT: 0, breakT: 1.5, over: false, won: false, t: 0,
+    };
+    words.forEach(w => { G.per[w.word] = { first: [null, null, null], misses: 0 }; });
+    $('wd-setup').classList.add('wd-hidden'); $('wd-res').classList.add('wd-hidden'); $('wd-game').classList.remove('wd-hidden');
+    $('wd-pausebox').classList.add('wd-hidden'); $('h-pause').textContent = 'Pause';
+    nextQ(); hud();
+    cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
+    $('wd-game').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.gtag) gtag('event', 'word_defense_start', { words: words.length });
+  }
+
+  function nextQ() {
+    G.cur = G.queue.shift() || null; G.locked = false;
+    const card = $('wd-card');
+    if (!G.cur) { card.innerHTML = `<div class="wd-card-top"><span>All questions answered</span></div><p class="wd-sent">Hold the line: clear the last blots to finish.</p>`; return; }
+    const { q, r, retry } = G.cur;
+    const sent = esc(q.s).replace('______', '<span class="blank" aria-label="blank"></span>');
+    card.innerHTML = `<div class="wd-card-top"><span>${retry ? 'Second chance' : 'Sentence ' + (r + 1) + ' of 3'}</span><span>Choose the word that fits</span></div>
+      <p class="wd-sent">${sent}</p>
+      <div class="wd-choices">${q.choices.map((c, i) => `<button type="button" class="wd-ch" data-i="${i}"><span class="k">${'ABCD'[i]}</span>${esc(c)}</button>`).join('')}</div>
+      <div id="wd-fb"></div>`;
+  }
+
+  $('wd-card').addEventListener('click', e => {
+    const b = e.target.closest('.wd-ch'); if (b && !b.disabled) return answer(+b.dataset.i);
+    if (e.target.closest('#wd-cont')) { G.hold = false; nextQ(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (!G || G.over || $('wd-game').classList.contains('wd-hidden')) return;
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    const k = e.key.toUpperCase();
+    if (!G.locked && G.cur && 'ABCD1234'.includes(k) && k) { const i = 'ABCD'.indexOf(k) >= 0 ? 'ABCD'.indexOf(k) : +k - 1; if (i < G.cur.q.choices.length) answer(i); }
+    else if (G.hold && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); G.hold = false; nextQ(); }
+  });
+
+  function answer(i) {
+    if (!G.cur || G.locked) return;
+    G.locked = true; G.asked++;
+    const { w, q, r, retry } = G.cur, ok = i === q.answer, per = G.per[w.word];
+    if (!retry && per.first[r] === null) per.first[r] = ok;
+    document.querySelectorAll('.wd-ch').forEach((b, j) => { b.disabled = true; if (j === q.answer) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
+    if (ok) {
+      G.right++; G.streak++; G.best = Math.max(G.best, G.streak);
+      let gain = 2; if (G.streak && G.streak % 3 === 0) { gain++; toast(`${G.streak} in a row: +1 bonus ink`); }
+      G.ink += gain; zap();
+      $('wd-fb').innerHTML = `<div class="wd-fb"><b>${esc(w.word)}</b>: ${esc(w.def)}</div>`;
+      setTimeout(() => { if (G && G.cur && G.cur.q === q) nextQ(); }, 1100);
+    } else {
+      G.wrong++; G.streak = 0; per.misses++;
+      // The sentence comes back a few questions later, as a second chance.
+      G.queue.splice(Math.min(G.queue.length, 4), 0, { w, q, r, retry: true });
+      G.hold = true;
+      $('wd-fb').innerHTML = `<div class="wd-fb"><p><b>${esc(q.choices[q.answer])}</b> fits: ${esc(q.why || '')}</p>
+        <p style="margin-top:6px"><b>${esc(w.word)}</b> (${esc(w.pos || '')}): ${esc(w.def)}</p>
+        <div class="row" style="margin-top:10px"><span style="font-size:13px;color:var(--muted)">The game is paused while you read. This sentence comes back soon.</span>
+        <button type="button" class="wd-btn" id="wd-cont">Continue <span aria-hidden="true">→</span></button></div></div>`;
+      setTimeout(() => { const c = $('wd-cont'); if (c) c.focus({ preventScroll: true }); }, 50);
+    }
+    hud();
+  }
+
+  // A right answer zaps the blot closest to the library.
+  function zap() {
+    const e = G.enemies.filter(x => x.hp > 0).sort((a, b) => b.d - a.d)[0];
+    if (!e) return;
+    const [x, y] = posAt(e.d); e.hp -= 3.2; G.zaps.push({ x, y, t: .35 });
+    if (e.hp <= 0) kill(e);
+  }
+  function kill(e) { e.hp = 0; const [x, y] = posAt(e.d); G.pops.push({ x, y, t: .4 }); G.ink += e.bounty; }
+
+  // ── Tower spots: tap to build or upgrade ──
+  $('wd-cv').addEventListener('click', ev => {
+    if (!G || G.over) return;
+    const r = ev.currentTarget.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+    const i = PADS.findIndex(([px, py]) => Math.hypot(px - x, py - y) < 34);
+    if (i < 0) return;
+    const lvl = G.towers[i];
+    if (lvl >= 3) return toast('This tower is fully upgraded');
+    const cost = COST[lvl];
+    if (G.ink < cost) return toast(`Need ${cost} ink: answer questions to earn more`);
+    G.ink -= cost; G.towers[i] = lvl + 1; hud();
+    toast(lvl ? `Tower upgraded to level ${lvl + 1}` : 'Tower built');
+  });
+
+  let toastT = 0;
+  function toast(t) { const el = $('wd-toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600); }
+
+  $('h-pause').addEventListener('click', () => {
+    if (!G || G.over) return;
+    G.paused = !G.paused; $('h-pause').textContent = G.paused ? 'Resume' : 'Pause';
+    $('wd-pausebox').classList.toggle('wd-hidden', !G.paused);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && !G.paused) $('h-pause').click(); });
+
+  function hud() {
+    $('h-lives').textContent = G.lives; $('h-ink').textContent = G.ink; $('h-wave').textContent = Math.max(1, G.wave);
+    $('h-streak').textContent = G.streak; $('h-left').textContent = G.queue.length + (G.cur && !G.locked ? 1 : 0);
+  }
+
+  // ── Loop ──
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (G && !G.over) { if (!G.paused && !G.hold) step(dt); draw(); }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function step(dt) {
+    G.t += dt;
+    const alive = G.enemies.filter(e => e.hp > 0 && !e.done);
+    const questionsLeft = G.queue.length + (G.cur ? 1 : 0);
+    // Waves keep coming while there are questions left; then the last blots must be cleared.
+    if (!G.spawnLeft && !alive.length) {
+      if (!questionsLeft) return finish(true);
+      G.breakT -= dt;
+      if (G.breakT <= 0) { G.wave++; G.spawnLeft = 4 + Math.min(G.wave, 8); G.spawnT = 0; G.breakT = 3.5; toast(`Wave ${G.wave}`); hud(); }
+    }
+    if (G.spawnLeft) {
+      G.spawnT -= dt;
+      if (G.spawnT <= 0) {
+        const hp = 2.5 + G.wave * 1.1, big = G.wave > 2 && G.spawnLeft === 1;
+        G.enemies.push({ d: 0, hp: big ? hp * 2.6 : hp, max: big ? hp * 2.6 : hp, sp: (big ? 30 : 42) + G.wave * 2.2, r: big ? 17 : 12, bounty: big ? 2 : 1, wob: Math.random() * 6 });
+        G.spawnLeft--; G.spawnT = 1.6;
+      }
+    }
+    for (const e of G.enemies) {
+      if (e.hp <= 0 || e.done) continue;
+      e.d += e.sp * dt;
+      if (e.d >= PATH_LEN) { e.done = true; G.lives--; G.streak = G.streak; toast('A blot reached your library'); hud(); if (G.lives <= 0) return finish(false); }
+    }
+    // towers
+    PADS.forEach(([px, py], i) => {
+      const lvl = G.towers[i]; if (!lvl) return;
+      G.cool[i] -= dt; if (G.cool[i] > 0) return;
+      const T = TOWER[lvl];
+      let target = null, far = -1;
+      for (const e of G.enemies) {
+        if (e.hp <= 0 || e.done) continue;
+        const [x, y] = posAt(e.d);
+        if (Math.hypot(x - px, y - py) <= T.range && e.d > far) { far = e.d; target = e; }
+      }
+      if (!target) return;
+      G.cool[i] = T.rate;
+      G.shots.push({ x: px, y: py, e: target, dmg: T.dmg, sp: 520 });
+    });
+    for (const s of G.shots) {
+      if (s.hit) continue;
+      if (s.e.hp <= 0 || s.e.done) { s.hit = true; continue; }
+      const [tx, ty] = posAt(s.e.d), dx = tx - s.x, dy = ty - s.y, dist = Math.hypot(dx, dy), mv = s.sp * dt;
+      if (dist <= mv + s.e.r * .5) { s.hit = true; s.e.hp -= s.dmg; if (s.e.hp <= 0) { kill(s.e); hud(); } }
+      else { s.x += dx / dist * mv; s.y += dy / dist * mv; }
+    }
+    G.shots = G.shots.filter(s => !s.hit);
+    G.zaps.forEach(z => z.t -= dt); G.zaps = G.zaps.filter(z => z.t > 0);
+    G.pops.forEach(p => p.t -= dt); G.pops = G.pops.filter(p => p.t > 0);
+    G.enemies = G.enemies.filter(e => e.hp > 0 && !e.done);
+  }
+
+  // ── Drawing ──
+  const cv = $('wd-cv'), cx = cv.getContext('2d');
+  function sizeCanvas() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeCanvas(); window.addEventListener('resize', sizeCanvas);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let C = {};
+  function colors() { C = { paper: css('--paper') || '#FBF7EF', band: css('--band') || '#EEE6D6', line: css('--line-strong') || '#C6B89F', ink: css('--ink') || '#0B1020', muted: css('--muted') || '#545C70', accent: css('--accent') || '#0A5FE0', soft: css('--accent-soft') || '#E6EFFD', ok: css('--ok-fill') || '#1E9E4E', bad: css('--bad-fill') || '#D9473A', warm: css('--warn-fill') || '#C47A00' }; }
+  colors(); new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function draw() {
+    cx.fillStyle = C.paper; cx.fillRect(0, 0, W, H);
+    // path: a wide band with the exam's dashed rule down the middle
+    cx.lineJoin = 'round'; cx.lineCap = 'round';
+    cx.strokeStyle = C.band; cx.lineWidth = 46; trace(); cx.stroke();
+    cx.strokeStyle = C.line; cx.lineWidth = 1.5; cx.setLineDash([9, 8]); trace(); cx.stroke(); cx.setLineDash([]);
+    // library
+    const [bx, by] = PATH[PATH.length - 1];
+    cx.fillStyle = C.ink; roundRect(bx - 4, by - 38, 50, 66, 8); cx.fill();
+    cx.fillStyle = C.paper; for (let k = 0; k < 3; k++) cx.fillRect(bx + 4 + k * 13, by - 28, 8, 40);
+    cx.fillStyle = C.accent; cx.fillRect(bx - 4, by + 22, 50, 6);
+    // tower spots
+    PADS.forEach(([px, py], i) => {
+      const lvl = G.towers[i], cost = COST[lvl];
+      if (!lvl) {
+        const can = G.ink >= cost;
+        cx.strokeStyle = can ? C.accent : C.line; cx.lineWidth = 2; cx.setLineDash([5, 5]);
+        cx.beginPath(); cx.arc(px, py, 24, 0, 7); cx.stroke(); cx.setLineDash([]);
+        cx.fillStyle = can ? C.accent : C.muted; cx.font = '600 13px Inter, system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText('+' + cost, px, py);
+        return;
+      }
+      const T = TOWER[lvl];
+      cx.fillStyle = C.soft; cx.globalAlpha = .35; cx.beginPath(); cx.arc(px, py, T.range, 0, 7); cx.fill(); cx.globalAlpha = 1;
+      cx.fillStyle = C.ink; roundRect(px - 20, py - 20, 40, 40, 10); cx.fill();
+      // a pen nib
+      cx.fillStyle = C.accent; cx.beginPath(); cx.moveTo(px, py - 13); cx.lineTo(px + 8, py + 3); cx.lineTo(px, py + 12); cx.lineTo(px - 8, py + 3); cx.closePath(); cx.fill();
+      cx.fillStyle = C.paper; cx.beginPath(); cx.arc(px, py + 2, 2.4, 0, 7); cx.fill();
+      for (let k = 0; k < lvl; k++) { cx.fillStyle = C.warm; cx.beginPath(); cx.arc(px - 8 + k * 8, py + 27, 3, 0, 7); cx.fill(); }
+      if (lvl < 3 && G.ink >= COST[lvl]) { cx.fillStyle = C.accent; cx.font = '700 11px Inter, system-ui, sans-serif'; cx.textAlign = 'center'; cx.fillText('↑' + COST[lvl], px + 24, py - 22); }
+    });
+    // blots
+    for (const e of G.enemies) {
+      const [x, y] = posAt(e.d), wob = Math.sin(G.t * 6 + e.wob) * 1.5;
+      cx.fillStyle = C.ink; cx.beginPath();
+      for (let a = 0; a < 7; a++) { const ang = a / 7 * Math.PI * 2, rr = e.r + (a % 2 ? 2.5 : -1.5) + wob * (a % 3 ? .4 : -.4); cx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr); }
+      cx.closePath(); cx.fill();
+      cx.fillStyle = C.paper; cx.beginPath(); cx.arc(x - 4, y - 2, 2.6, 0, 7); cx.arc(x + 4, y - 2, 2.6, 0, 7); cx.fill();
+      const w = e.r * 2.2; cx.fillStyle = C.band; cx.fillRect(x - w / 2, y - e.r - 10, w, 4);
+      cx.fillStyle = e.hp / e.max > .4 ? C.ok : C.bad; cx.fillRect(x - w / 2, y - e.r - 10, w * Math.max(0, e.hp / e.max), 4);
+    }
+    // shots, zaps, pops
+    cx.fillStyle = C.accent; for (const s of G.shots) { cx.beginPath(); cx.arc(s.x, s.y, 4, 0, 7); cx.fill(); }
+    for (const z of G.zaps) {
+      cx.strokeStyle = C.accent; cx.globalAlpha = Math.min(1, z.t * 3); cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(bx + 20, by - 40); let px = bx + 20, py = by - 40;
+      for (let k = 1; k <= 6; k++) { const t = k / 6; px = bx + 20 + (z.x - bx - 20) * t + (k < 6 ? (Math.random() - .5) * 26 : 0); py = by - 40 + (z.y - by + 40) * t + (k < 6 ? (Math.random() - .5) * 26 : 0); cx.lineTo(px, py); }
+      cx.stroke(); cx.globalAlpha = 1;
+    }
+    for (const p of G.pops) { cx.strokeStyle = C.ok; cx.globalAlpha = p.t / .4; cx.lineWidth = 2; cx.beginPath(); cx.arc(p.x, p.y, 26 - p.t * 30, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+  }
+  function trace() { cx.beginPath(); PATH.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); }
+  function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+  // ── Results ──
+  function finish(won) {
+    G.over = true; G.won = won; draw();
+    // A word is mastered when all three sentences were right the first time.
+    const rows = G.words.map(w => {
+      const p = G.per[w.word], firstRight = p.first.filter(x => x === true).length, seen = p.first.filter(x => x !== null).length;
+      return { w, firstRight, seen, misses: p.misses, mastered: seen === 3 && firstRight === 3 };
+    });
+    rows.forEach(r => {
+      const o = prog[r.w.word] || { plays: 0 };
+      o.plays = (o.plays || 0) + 1; o.last = Date.now();
+      if (r.seen === 3) o.mastered = r.mastered;
+      prog[r.w.word] = o;
+    });
+    saveProg(prog);
+    const answered = G.right + G.wrong, acc = answered ? Math.round(G.right / answered * 100) : 0;
+    const mastered = rows.filter(r => r.mastered), shaky = rows.filter(r => !r.mastered && r.misses <= 1 && r.seen), missed = rows.filter(r => !r.mastered && (r.misses > 1 || !r.seen));
+    const card = r => `<div class="wd-w"><span class="tag ${r.mastered ? 'ok' : r.misses > 1 ? 'bad' : 'mid'}">${r.firstRight}/3</span><b>${esc(r.w.word)}</b><em>${esc(r.w.pos || '')}</em><br>${esc(r.w.def)}</div>`;
+    const list = (t, a) => a.length ? `<h3>${t} · ${a.length}</h3><div class="wd-wlist">${a.map(card).join('')}</div>` : '';
+    $('wd-res').innerHTML = `
+      <h2 class="wd-title" style="font-size:32px">${won ? 'Library defended!' : 'The blots got through'}</h2>
+      <p class="wd-sub">${won ? 'Every question answered and every blot cleared.' : `You held out until wave ${G.wave}. The words you missed are the ones to look at.`}</p>
+      <div class="wd-stats">
+        <div class="wd-stat"><b>${acc}%</b><span>right (${G.right} of ${answered})</span></div>
+        <div class="wd-stat"><b>${mastered.length}/${rows.length}</b><span>words mastered</span></div>
+        <div class="wd-stat"><b>${G.best}</b><span>best streak</span></div>
+        <div class="wd-stat"><b>${G.lives}</b><span>lives left · wave ${G.wave}</span></div>
+      </div>
+      <div class="wd-again">
+        <h2>Wanna play again to lock your memory?</h2>
+        <p>Same ${rows.length} words, new order. A second round is what moves them into long-term memory.</p>
+        <div class="acts"><button type="button" class="wd-btn" id="wd-again">Play again <span aria-hidden="true">→</span></button>
+          <button type="button" class="wd-btn ghost" id="wd-new">Learn new words</button></div>
+      </div>
+      <div class="wd-words">${list('Still learning', missed)}${list('Almost there', shaky)}${list('Mastered', mastered)}</div>`;
+    $('wd-game').classList.add('wd-hidden'); $('wd-res').classList.remove('wd-hidden');
+    const words = G.words;
+    $('wd-again').onclick = () => startGame(words);
+    $('wd-new').onclick = () => { $('wd-res').classList.add('wd-hidden'); $('wd-setup').classList.remove('wd-hidden'); paintSetup(); window.scrollTo(0, 0); };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.gtag) gtag('event', 'word_defense_end', { won, accuracy: acc, words: rows.length });
+  }
+
+  paintSetup();
+  window.WordDefense = { state: () => G }; // for testing
+})();
+</script>
+</body>
+</html>
