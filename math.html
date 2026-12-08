@@ -408,6 +408,8 @@
 <script src="math_explain.js"></script>
 <script src="hardbank.js"></script>
 <script src="mathdrills.js"></script>
+<script src="past.js?v=1"></script>
+<script>if (new URLSearchParams(location.search).get('test') === 'dojo') document.write('<script src="desmosdojo.js?v=1"><\/script>');</script>
 <script src="exam.js?v=1"></script>
 <script src="coach.js?v=1"></script>
 <script>
@@ -420,14 +422,30 @@ const HARD_MODE = testId === 'hard';
 // Math Topical Drills (test=drill&topic=<skill slug>) are built from math_modules.js by mathdrills.js.
 const DRILL_MODE = testId === 'drill';
 const drillTopic = DRILL_MODE ? (P.get('topic') || '') : '';
-const modWord   = (HARD_MODE || DRILL_MODE) ? 'Set' : 'Module';
+// Desmos Dojo (test=dojo&module=N): set N of desmosdojo.js, one calculator method per set.
+const DOJO_MODE = testId === 'dojo';
+const dojoSet = DOJO_MODE && window.DESMOS_DOJO ? DESMOS_DOJO[parseInt(modId, 10) - 1] : null;
+const modWord   = (HARD_MODE || DRILL_MODE || DOJO_MODE) ? 'Set' : 'Module';
 const modKey    = `${testId}_${modId}`;
 // Header title, e.g. "Section 2, Module 1: Math" (practice modules are named 1A/1B/2A/2B).
 const sectionTitle = HARD_MODE ? `Math: Hard Set ${modId}`
   : DRILL_MODE ? `Math Drill: Set ${modId}`
+  : DOJO_MODE ? `Desmos Dojo: ${dojoSet ? dojoSet.method : 'Set ' + modId}`
   : /^[12]/.test(modId) ? `Section 2, Module ${modId[0]}: Math` : 'Section 2: Math';
 const contextLabel = `Math · ${testLabel} · ${modWord} ${modId}`; // the Report form's context and the title's tooltip
 window.SATReportContext = () => ({ module: contextLabel });
+
+// Desmos Dojo: the set's questions from math_modules.js, and the method box shown before the explanation.
+function dojoQuestions() {
+  if (!dojoSet) return [];
+  const byId = {};
+  Object.keys(MATH_MODULES).forEach(k => MATH_MODULES[k].forEach(q => { if (!byId[q.id]) byId[q.id] = q; }));
+  return dojoSet.questions.map(d => byId[d.id] && Object.assign({}, byId[d.id], { dojo: d.steps })).filter(Boolean);
+}
+function dojoMethodHTML(q) {
+  if (!dojoSet || !q.dojo) return '';
+  return `<div class="rationale-box dojo-method"><div class="rationale-label">Method: ${escH(dojoSet.method)}${dojoSet.tool ? ' · ' + escH(dojoSet.tool) : ''}</div>${escH(q.dojo)}</div>`;
+}
 
 let QS = [], answers = [], flagged = [], frInputs = [], checked = [];
 let cur = 0, submitted = false;
@@ -450,11 +468,14 @@ window.addEventListener('load', () => {
   }
   QS = (HARD_MODE && window.HardBank) ? HardBank.mathSet(parseInt(modId, 10), P.get('skill') || '')
     : DRILL_MODE ? (window.MathDrills ? MathDrills.set(drillTopic, parseInt(modId, 10)) : [])
+    : DOJO_MODE ? dojoQuestions()
     : MATH_MODULES[modKey];
   if (!QS || !QS.length) {
     document.getElementById('load-lbl').textContent = `No questions for: ${modKey}`;
     return;
   }
+  // Scramble (home page): a new question order for every module of this section
+  if (window.Past) QS = Past.shuffle(HARD_MODE ? 'hard' : DRILL_MODE ? 'drills' : DOJO_MODE ? 'dojo' : 'math', [testId, modId, P.get('topic') || '', P.get('skill') || ''].join('|'), QS);
 
   // Each question image is its own file (math_img/<page>.jpg); fetch this module's ones now so they're ready.
   // Questions shown as text (math_text.js) only need their figures; their image loads if it's ever needed.
@@ -470,7 +491,7 @@ window.addEventListener('load', () => {
   checked    = new Array(QS.length).fill(false);
   eliminated = QS.map(() => new Set());
   // Hard sets vary in size: keep the real pace of 35 minutes per 22 questions.
-  if (HARD_MODE || DRILL_MODE) timerSecs = Math.max(60, Math.round(QS.length * 35 * 60 / 22));
+  if (HARD_MODE || DRILL_MODE || DOJO_MODE) timerSecs = Math.max(60, Math.round(QS.length * 35 * 60 / 22));
   const titleEl = document.getElementById('ex-title');
   titleEl.textContent = sectionTitle; titleEl.title = contextLabel;
   document.getElementById('ex-navpop-title').textContent = `${sectionTitle} Questions`;
@@ -780,6 +801,7 @@ function renderQ(i) {
       ${ansHtml}
       ${checkHtml}
       ${mt ? MathText.origHTML(q) : ''}
+      ${rev && DOJO_MODE ? dojoMethodHTML(q) : ''}
       ${rev && window.mathExplainHTML ? mathExplainHTML(q, escH) : ''}
       ${rev ? metaHTML(q) : ''}
     </div>`;
@@ -967,7 +989,7 @@ async function submitTest() {
 
   document.getElementById('coach-analysis').innerHTML = Coach.analysisHTML(
     QS.map((q, i) => ({ num: i + 1, skill: q.skill, domain: q.domain, status: reviewData[i].status })),
-    { math: true, weak: !DRILL_MODE, goTo: 'goTo', close: "closeO('score-o');" });
+    { math: true, weak: !DRILL_MODE && !DOJO_MODE, goTo: 'goTo', close: "closeO('score-o');" });
 
   Promise.resolve().then(() => saveScoreHistory({
     type: 'math', typeLabel: 'Math',

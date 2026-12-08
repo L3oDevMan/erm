@@ -253,6 +253,7 @@ window.addEventListener('load', async () => {
   let set = (window.RECALL_SET || []).filter(q => window.RWGraphs ? RWGraphs.candidate(q) : !q.unusable);
   if (window.RWGraphs) { const lost = await RWGraphs.fill(set); set = set.filter(q => !lost.includes(q.id)); } // graphs only the server has
   QUESTIONS = set.map(q => window.RWFix ? RWFix.apply(q) : q);
+  if (window.Past) QUESTIONS = Past.shuffle('recall', skillSlug + '_' + setNum, QUESTIONS); // Scramble (home page)
   if (!QUESTIONS.length) { $('load-lbl').textContent = `No questions found for ${skillName} · Set ${setNum}.`; return; }
   results = QUESTIONS.map(() => ({ recall: '', choice: null, rating: null, keyPct: null }));
   $('bar-module').textContent = `Active Recall · ${skillName} · Set ${setNum}`;
@@ -412,6 +413,19 @@ function showDone() {
   const pcts = results.map(r => r.keyPct).filter(x => x !== null);
   const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null;
   const most = results.filter(r => r.rating === 0).length;
+  // Saved like the other modules, so the home page can mark this set as done (Past Exams).
+  if (!window.__recallSaved && typeof saveScoreHistory === 'function') {
+    window.__recallSaved = true;
+    const status = i => results[i].choice == null ? 'unanswered' : results[i].choice === QUESTIONS[i].answer ? 'correct' : 'incorrect';
+    const st = { correct: 0, incorrect: 0, unanswered: 0 }; QUESTIONS.forEach((q, i) => st[status(i)]++);
+    saveScoreHistory({
+      type: 'recall', typeLabel: 'Active Recall',
+      title: `Active Recall · ${skillName} · Set ${setNum}`,
+      correct, total: n, pct: n ? Math.round(correct / n * 100) : 0,
+      stats: st, breakdownLabel: 'Recall', breakdown: [],
+      review: QUESTIONS.map((q, i) => ({ num: i + 1, domain: q.skill, status: status(i) }))
+    });
+  }
   const cards = [];
   if (answers()) cards.push(`<div class="card"><b>${correct}/${n}</b><span>answered correctly from memory</span></div>`);
   if (writes()) cards.push(`<div class="card"><b>${avg === null ? '—' : avg + '%'}</b><span>of key words recalled, on average</span></div>`,
@@ -639,6 +653,7 @@ function passageHTML(q) {
 </script>
 <script src="rwfixes.js?v=5"></script>
 <script src="rwgraphs.js?v=1"></script>
+<script src="past.js?v=1"></script>
 <script src="auth.js"></script>
 <script src="report.js"></script>
 </body>

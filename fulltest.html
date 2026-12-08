@@ -631,6 +631,7 @@
 <script src="rworder.js"></script>
 <script src="rwfixes.js?v=5"></script>
 <script src="rwgraphs.js?v=1"></script>
+<script src="past.js?v=1"></script>
 <script>if (typeof QUESTION_BANK !== "undefined") for (const k in QUESTION_BANK) QUESTION_BANK[k].forEach(RWFix.apply);</script>
 <script src="exam.js?v=1"></script>
 <script>
@@ -898,6 +899,15 @@ async function initFullTest() {
       ...((module2Options.eng && module2Options.eng.harder) || []), ...((module2Options.eng && module2Options.eng.easier) || [])];
     // Graphs that only the question server has. A lost one is hidden from then on, so a rebuild picks something else.
     for (let tries = 0; tries < 3 && (await RWGraphs.fill(engQs())).length; tries++) build();
+  }
+  // Scramble (home page): a new question order inside every module
+  if (window.Past) {
+    const sec = ADAPTIVE ? 'adaptive' : 'fulltests', mix = (k, qs) => Past.shuffle(sec, fullTestNum + '|' + k, qs);
+    ['eng1', 'math1'].forEach(k => { sectionData[k].questions = mix(k, sectionData[k].questions); });
+    if (ADAPTIVE) {
+      ['eng', 'math'].forEach(s => ['harder', 'easier'].forEach(h => { module2Options[s][h] = mix(s + '2' + h, module2Options[s][h]); }));
+      sectionData.eng2.questions = module2Options.eng.harder; sectionData.math2.questions = module2Options.math.harder;
+    } else ['eng2', 'math2'].forEach(k => { sectionData[k].questions = mix(k, sectionData[k].questions); });
   }
 
   // Math images are one file each (math_img/<page>.jpg). Fetch this test's ones in the background
