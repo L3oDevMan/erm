@@ -12,6 +12,9 @@
 (function () {
   var SET_SIZE = 20;
 
+  // A question whose graph was lost stays in the list when rwgraphs.js can load it from the server.
+  function usable(q) { return window.RWGraphs ? RWGraphs.candidate(q) : !q.unusable; }
+
   function isHard(q) { return q && String(q.difficulty || '').toLowerCase() === 'hard'; }
 
   // Walk every module in key order and keep the first copy of each question id.
@@ -20,7 +23,7 @@
     var seen = {}, out = [];
     Object.keys(bank).sort().forEach(function (k) {
       (bank[k] || []).forEach(function (q) {
-        if (isHard(q) && !q.unusable && !seen[q.id]) { seen[q.id] = true; out.push(q); } // unusable: graph lost in extraction
+        if (isHard(q) && usable(q) && !seen[q.id]) { seen[q.id] = true; out.push(q); } // graph questions count: rwgraphs.js loads their graph
       });
     });
     return out;

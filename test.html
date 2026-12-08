@@ -212,6 +212,7 @@
 // and Recycles from recyclebank.js. Written in during parsing so it still loads before the scripts below.
 if (new URLSearchParams(location.search).get('test') === 'hard') document.write('<script src="questionbank.js"><\/script>');
 </script>
+<script src="rwgraphs.js?v=1"></script>
 <script src="hardbank.js"></script>
 <script src="recyclebank.js"></script>
 <script src="rworder.js"></script>
@@ -275,6 +276,10 @@ async function initTest() {
   if (HARD_MODE) {
     rawQuestions = (window.HardBank && typeof QUESTION_BANK !== 'undefined')
       ? HardBank.rwSet(parseInt(moduleId, 10), hardSkill) : [];
+    if (window.RWGraphs && rawQuestions.length) { // graphs that only the question server has
+      const lost = await RWGraphs.fill(rawQuestions);
+      rawQuestions = rawQuestions.filter(q => !lost.includes(q.id));
+    }
     // Hard sets vary in size, so scale the timer to the real-test pace (32 min / 27 questions).
     if (rawQuestions.length) timerSecs = Math.max(60, Math.round(rawQuestions.length * 32 / 27) * 60);
   } else if (RECYCLE_MODE) {

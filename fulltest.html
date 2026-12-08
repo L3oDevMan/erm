@@ -630,6 +630,7 @@
 <script src="math_explain.js"></script>
 <script src="rworder.js"></script>
 <script src="rwfixes.js?v=5"></script>
+<script src="rwgraphs.js?v=1"></script>
 <script>if (typeof QUESTION_BANK !== "undefined") for (const k in QUESTION_BANK) QUESTION_BANK[k].forEach(RWFix.apply);</script>
 <script src="exam.js?v=1"></script>
 <script>
@@ -765,13 +766,15 @@ function buildEnglishModule(rng, excludeIds, mix) {
     [7, 5], [8, 4],                           // Boundaries, Form/Structure/Sense
     [9, 1], [10, 2]                           // Transitions, Rhetorical Synthesis
   ];
+  // A question whose graph was lost is picked only if rwgraphs.js can still load it from the server.
+  const usable = q => window.RWGraphs ? RWGraphs.candidate(q) : !q.unusable;
   // Pools by question type, from the whole question bank
   const pools = {};
   TARGET.forEach(([r]) => pools[r] = []);
   for (const modKey in QUESTION_BANK) {
     for (const q of QUESTION_BANK[modKey]) {
       const r = RWOrder.rank(q);
-      if (pools[r] && !excludeIds.has(q.id) && !q.unusable) pools[r].push(q); // skip questions whose graph was lost
+      if (pools[r] && !excludeIds.has(q.id) && usable(q)) pools[r].push(q);
     }
   }
   const seen = new Set(); // a question can sit in more than one module of the bank
@@ -848,42 +851,53 @@ function buildMathModule(rng, excludeIds, mix) {
 }
 
 // ── Initialize all sections ──
-function initFullTest() {
+async function initFullTest() {
   if (typeof QUESTION_BANK === 'undefined' || typeof MATH_MODULES === 'undefined') {
     document.getElementById('loading-label').textContent = 'Error: questionbank.js or math_modules.js not found.';
     return;
   }
 
-  // deterministic per test number (adaptive tests use their own question sets)
-  const seed = parseInt(fullTestNum) * 7919 + 1009 + (ADAPTIVE ? 104729 : 0);
-  const rng = seededRandom(seed);
-  const usedIds = new Set();
-  const usedMathIds = new Set();
+  // Builds every module (deterministic per test number). Run again if a picked graph can't be loaded.
+  const build = () => {
+    // deterministic per test number (adaptive tests use their own question sets)
+    const seed = parseInt(fullTestNum) * 7919 + 1009 + (ADAPTIVE ? 104729 : 0);
+    const rng = seededRandom(seed);
+    const usedIds = new Set();
+    const usedMathIds = new Set();
 
-  if (ADAPTIVE) {
-    // Build Module 1 plus both possible Module 2s now; Module 1's result picks one.
-    sectionData.eng1.questions = buildEnglishModule(rng, usedIds, DIFFICULTY_MIX.routing);
-    module2Options.eng = {
-      harder: buildEnglishModule(rng, new Set(usedIds), DIFFICULTY_MIX.harder),
-      easier: buildEnglishModule(rng, new Set(usedIds), DIFFICULTY_MIX.easier),
-    };
-    sectionData.eng2.questions = module2Options.eng.harder; // replaced once routed
-    sectionData.math1.questions = buildMathModule(rng, usedMathIds, DIFFICULTY_MIX.routing);
-    module2Options.math = {
-      harder: buildMathModule(rng, new Set(usedMathIds), DIFFICULTY_MIX.harder),
-      easier: buildMathModule(rng, new Set(usedMathIds), DIFFICULTY_MIX.easier),
-    };
-    sectionData.math2.questions = module2Options.math.harder; // replaced once routed
-    document.title = `SAT Practice — ${fullTestLabel}`;
-    ['eng-timer-pause-btn', 'math-timer-pause-btn'].forEach(id => {
-      const b = document.getElementById(id); if (b) b.style.display = 'none';
-    });
-  } else {
-    sectionData.eng1.questions = buildEnglishModule(rng, usedIds);
-    sectionData.eng2.questions = buildEnglishModule(rng, usedIds);
-    // The Math bank is mostly Easy questions; ask for an even Easy/Medium/Hard spread like the real test.
-    sectionData.math1.questions = buildMathModule(rng, usedMathIds, DIFFICULTY_MIX.routing);
-    sectionData.math2.questions = buildMathModule(rng, usedMathIds, DIFFICULTY_MIX.routing);
+    if (ADAPTIVE) {
+      // Build Module 1 plus both possible Module 2s now; Module 1's result picks one.
+      sectionData.eng1.questions = buildEnglishModule(rng, usedIds, DIFFICULTY_MIX.routing);
+      module2Options.eng = {
+        harder: buildEnglishModule(rng, new Set(usedIds), DIFFICULTY_MIX.harder),
+        easier: buildEnglishModule(rng, new Set(usedIds), DIFFICULTY_MIX.easier),
+      };
+      sectionData.eng2.questions = module2Options.eng.harder; // replaced once routed
+      sectionData.math1.questions = buildMathModule(rng, usedMathIds, DIFFICULTY_MIX.routing);
+      module2Options.math = {
+        harder: buildMathModule(rng, new Set(usedMathIds), DIFFICULTY_MIX.harder),
+        easier: buildMathModule(rng, new Set(usedMathIds), DIFFICULTY_MIX.easier),
+      };
+      sectionData.math2.questions = module2Options.math.harder; // replaced once routed
+      document.title = `SAT Practice — ${fullTestLabel}`;
+      ['eng-timer-pause-btn', 'math-timer-pause-btn'].forEach(id => {
+        const b = document.getElementById(id); if (b) b.style.display = 'none';
+      });
+    } else {
+      sectionData.eng1.questions = buildEnglishModule(rng, usedIds);
+      sectionData.eng2.questions = buildEnglishModule(rng, usedIds);
+      // The Math bank is mostly Easy questions; ask for an even Easy/Medium/Hard spread like the real test.
+      sectionData.math1.questions = buildMathModule(rng, usedMathIds, DIFFICULTY_MIX.routing);
+      sectionData.math2.questions = buildMathModule(rng, usedMathIds, DIFFICULTY_MIX.routing);
+    }
+
+  };
+  build();
+  if (window.RWGraphs) {
+    const engQs = () => [...sectionData.eng1.questions, ...sectionData.eng2.questions,
+      ...((module2Options.eng && module2Options.eng.harder) || []), ...((module2Options.eng && module2Options.eng.easier) || [])];
+    // Graphs that only the question server has. A lost one is hidden from then on, so a rebuild picks something else.
+    for (let tries = 0; tries < 3 && (await RWGraphs.fill(engQs())).length; tries++) build();
   }
 
   // Math images are one file each (math_img/<page>.jpg). Fetch this test's ones in the background
