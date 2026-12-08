@@ -248,9 +248,11 @@ const answers = () => prefs.mode !== 'write';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const $ = id => document.getElementById(id);
 
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
   if (typeof RECALL_DF === 'undefined') { $('load-lbl').textContent = 'Couldn’t load the question bank. Check your connection and reload.'; return; }
-  QUESTIONS = (window.RECALL_SET || []).filter(q => !q.unusable).map(q => window.RWFix ? RWFix.apply(q) : q); // skip questions whose graph was lost
+  let set = (window.RECALL_SET || []).filter(q => window.RWGraphs ? RWGraphs.candidate(q) : !q.unusable);
+  if (window.RWGraphs) { const lost = await RWGraphs.fill(set); set = set.filter(q => !lost.includes(q.id)); } // graphs only the server has
+  QUESTIONS = set.map(q => window.RWFix ? RWFix.apply(q) : q);
   if (!QUESTIONS.length) { $('load-lbl').textContent = `No questions found for ${skillName} · Set ${setNum}.`; return; }
   results = QUESTIONS.map(() => ({ recall: '', choice: null, rating: null, keyPct: null }));
   $('bar-module').textContent = `Active Recall · ${skillName} · Set ${setNum}`;
@@ -636,6 +638,7 @@ function passageHTML(q) {
 }
 </script>
 <script src="rwfixes.js?v=5"></script>
+<script src="rwgraphs.js?v=1"></script>
 <script src="auth.js"></script>
 <script src="report.js"></script>
 </body>

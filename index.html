@@ -512,6 +512,7 @@
         started = true;
         Promise.all([typeof QUESTION_BANK === 'undefined' ? loadScript('questionbank.js') : null,
                      typeof MATH_MODULES === 'undefined' ? loadScript('math_modules.js') : null])
+          .then(() => typeof RWGraphs === 'undefined' ? loadScript('rwgraphs.js') : null) // so set lists match test.html
           .then(() => typeof HardBank === 'undefined' ? loadScript('hardbank.js') : null)
           .then(render);
       }
@@ -544,7 +545,7 @@
   const DRILL_TOPICS = [
     { domain:"Information and Ideas",        skill:"Central Ideas and Details",  slug:"central-ideas-and-details", total:96,  sizes:[16,16,16,16,16,16],
       desc:"Identify the central idea, claim, or most important detail in a text." },
-    { domain:"Information and Ideas",        skill:"Command of Evidence",        slug:"command-of-evidence",        total:177, sizes:[15,15,15,15,15,15,15,15,15,14,14,14], recall:[12,14,13,12,12,13,13,15,11,13,10,11],
+    { domain:"Information and Ideas",        skill:"Command of Evidence",        slug:"command-of-evidence",        total:177, sizes:[15,15,15,15,15,15,15,15,15,14,14,14],
       desc:"Choose the textual or quantitative evidence that best supports a claim." },
     { domain:"Information and Ideas",        skill:"Inferences",                 slug:"inferences",                 total:91,  sizes:[16,15,15,15,15,15],
       desc:"Draw the logical conclusion that completes the text's reasoning." },
@@ -648,7 +649,7 @@
   // Active Recall: the reading skills, split into the same sets as the drills.
   // Grammar skills are left out — they don't test memory of a passage.
   (function renderRecallSets(){
-    // recall.html skips questions marked unusable (a chart that isn't available), so show what it will show.
+    // recall.html skips a question whose graph can't be loaded (rwgraphs.js); t.recall can override the count.
     const recallCount = (t, i, n) => (t.recall && t.recall[i]) || n;
     const ORDER = ['inferences','central-ideas-and-details','command-of-evidence','text-structure-and-purpose','cross-text-connections','words-in-context'];
     document.getElementById('recall-sets').innerHTML = ORDER.map(slug => {
