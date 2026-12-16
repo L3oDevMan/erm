@@ -10,6 +10,7 @@
     drill:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
     recall:'<path d="M12 5c-4.5 0-8 3.6-9 7 1 3.4 4.5 7 9 7s8-3.6 9-7c-1-3.4-4.5-7-9-7z"/><path d="M9.5 12a2.5 2.5 0 1 0 5 0"/>',
     recycle:'<path d="M7 19H4.5a1.5 1.5 0 0 1-1.3-2.25L5.6 12.6"/><path d="M11 19h8.5a1.5 1.5 0 0 0 1.3-2.25l-1.7-2.95"/><path d="M14 16l-3 3 3 3"/><path d="M8.6 7.5 10.7 4a1.5 1.5 0 0 1 2.6 0l2.6 4.5"/><path d="M15 4.6l.9 4-4 .9"/><path d="M3 9.5l2.6 3.1 3.1-2.6"/>',
+    found:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M8 7h8M8 11h6"/>',
     dojo:'<path d="M3 3v18h18"/><path d="M6 17c3-9 6-9 8-4s4 2 6-6"/>',
     game:'<path d="M7 9h4M9 7v4"/><circle cx="15.5" cy="9.5" r="1"/><circle cx="17.5" cy="12" r="1"/><path d="M6.5 5h11A4.5 4.5 0 0 1 22 9.5v4a4 4 0 0 1-7.2 2.4L14 15h-4l-.8.9A4 4 0 0 1 2 13.5v-4A4.5 4.5 0 0 1 6.5 5z"/>',
     prem:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
@@ -24,7 +25,7 @@
   el.className = 'sidebar'; el.setAttribute('aria-label', 'Main navigation');
   el.innerHTML =
     '<a class="sb-brand" href="index.html"><img class="wm" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="95" height="30"></a><nav class="sb-nav">' +
-    a('index.html', 'home', 'Home') + '<div class="sb-label">Practice</div>' + a('index.html#adaptive', 'adapt', 'Adaptive Test') +
+    a('index.html', 'home', 'Home') + '<div class="sb-label">Practice</div>' + a('foundation.html', 'found', 'SATLAB Foundation', 'foundation.html') + a('index.html#adaptive', 'adapt', 'Adaptive Test') +
     a('index.html#math', 'math', 'Math') + a('index.html#english', 'eng', 'Writing') +
     a('index.html#fulltests', 'full', 'Full Test') + a('index.html#drills', 'drill', 'Topical Drills') + a('index.html#recall', 'recall', 'Active Recall') +
     a('index.html#hard', 'hard', 'Hard Question Bank') +
