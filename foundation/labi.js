@@ -1,8 +1,10 @@
 /* ==========================================================================
    Labi: the SATLAB Foundation coach.
    An original chibi character drawn in SVG (no image files), with moods,
-   a talking mouth, and an optional voice-over through the browser's built-in
-   speech engine (Web Speech API). No network, no API key.
+   a talking mouth, and a voice-over. Lines that have a recorded clip
+   (foundation/audio/<lang>/<id>.mp3, listed in foundation/audio/clips.js) play
+   that clip; anything else falls back to the browser's speech engine.
+   Clips are made by tools/labi-voice/generate.js.
 
    Usage:
      var coach = Labi.coach({ size: 'lg' | 'sm', lang: 'vi' | 'en', labels: {...} });
@@ -85,6 +87,17 @@
   function voiceOn() { try { return localStorage.getItem(VKEY) !== 'off'; } catch (e) { return true; } }
   function setVoiceOn(v) { try { localStorage.setItem(VKEY, v ? 'on' : 'off'); } catch (e) { /* ignore */ } }
 
+  // ---------- recorded clips ----------
+  // id = FNV-1a hash of "lang|speech"; tools/labi-voice/generate.js computes the same id.
+  function clipId(lang, s) {
+    var h = 0x811c9dc5, t = lang + '|' + s;
+    for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function clips(lang) { var c = window.LABI_CLIPS; return (c && c[lang]) || null; }
+  function clipFor(lang, s) { var c = clips(lang), id = clipId(lang, s); return c && c[id] ? 'foundation/audio/' + lang + '/' + id + '.mp3?v=' + c[id] : null; }
+  var player = null;
+
   function plain(html) {
     var d = document.createElement('div'); d.innerHTML = html;
     $$('.lb-nospeak', d).forEach(function (x) { x.remove(); });
@@ -110,7 +123,7 @@
     var vbtn = el.querySelector('.lb-voice'), note = el.querySelector('.lb-note');
     var lang = opts.lang || 'vi', last = null, talkTimer = null, token = 0;
 
-    function hasVoice() { return !!(synth && pickVoice(lang)); }
+    function hasVoice() { return !!(clips(lang) || (synth && pickVoice(lang))); }
     function paintVoice() {
       var on = voiceOn() && hasVoice();
       vbtn.innerHTML = on ? ICON_ON : ICON_OFF;
@@ -129,7 +142,12 @@
 
     function setMood(m) { avatar.setAttribute('data-mood', m || 'idle'); avatar.classList.remove('lb-pop'); void avatar.offsetWidth; avatar.classList.add('lb-pop'); }
     function talking(on) { avatar.classList.toggle('is-talking', !!on); }
-    function stop() { token++; try { if (synth) synth.cancel(); } catch (e) { /* ignore */ } clearTimeout(talkTimer); talking(false); }
+    function stop() {
+      token++;
+      try { if (synth) synth.cancel(); } catch (e) { /* ignore */ }
+      if (player) { try { player.pause(); } catch (e) { /* ignore */ } player = null; }
+      clearTimeout(talkTimer); talking(false);
+    }
     function mouth(s) { // animate without sound, length follows the text
       clearTimeout(talkTimer); talking(true);
       talkTimer = setTimeout(function () { talking(false); }, Math.min(4200, 400 + (s || '').length * 45));
@@ -137,10 +155,25 @@
     function speak(s) {
       stop();
       if (!s) return;
+      var url = voiceOn() && clipFor(lang, s);
+      if (url) {
+        var my = ++token, a = new Audio(url);
+        player = a;
+        a.onplaying = function () { if (my === token) talking(true); };
+        a.onended = a.onpause = function () { if (my === token) talking(false); };
+        a.onerror = function () { if (my === token) { player = null; speakSynth(s); } };
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () { if (my === token) { player = null; mouth(s); } });
+        return;
+      }
+      speakSynth(s);
+    }
+    function speakSynth(s) {
       var vi = lang === 'vi';
       s = s.replace(/ minus /g, vi ? ' trừ ' : ' minus ').replace(/\s?×\s?/g, vi ? ' nhân ' : ' times ').replace(/\s(÷|:)\s(?=\d)/g, vi ? ' chia ' : ' divided by ');
       var v = pickVoice(lang);
       if (!synth || !v || !voiceOn()) { mouth(s); return; }
+      try { synth.cancel(); } catch (e) { /* ignore */ }
       var my = ++token;
       try {
         var u = new SpeechSynthesisUtterance(s);
@@ -180,5 +213,5 @@
     };
   }
 
-  window.Labi = { coach: coach, svg: function () { return SVG; }, plain: plain };
+  window.Labi = { coach: coach, svg: function () { return SVG; }, plain: plain, clipId: clipId };
 })();
