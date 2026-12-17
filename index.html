@@ -48,7 +48,6 @@
     <div class="sb-label">You</div>
     <button class="sb-link" onclick="window.location.href='weakness.html'"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Weakness Profile</button>
     <button class="sb-link" onclick="window.location.href='previous-scores.html'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Previous Scores</button>
-    <button class="sb-link" onclick="window.location.href='premium.html'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Premium</button>
     <button class="sb-link" onclick="window.location.href='settings.html'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button>
   </nav>
   <div class="sb-foot">Digital SAT · 2025–2026<br>Not affiliated with College Board</div>
@@ -416,6 +415,7 @@
   <footer class="site-footer"><div class="footer-copy"><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="54" height="17" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="54" height="17" /><span>2025–2026</span></div><div class="footer-note">Not affiliated with College Board</div></footer>
 </div>
 
+<script src="plan.js?v=2"></script>
 <script src="past.js?v=1"></script>
 <script src="desmosdojo.js?v=1"></script>
 <script>
@@ -426,39 +426,43 @@
   };
 
   const MODS = ['1A', '1B', '2A', '2B'];
+  // Free plan (plan.js): Practice Tests 1–5 of each list are open; the rest are greyed out with "Coming soon".
+  const locked = n => !!(window.Plan && Plan.testLocked(n));
+  const rowOpen = (n, onclick) => locked(n) ? 'class="test-row pl-locked" aria-disabled="true"' : `class="test-row" onclick="${onclick}"`;
+  const rowSoon = n => locked(n) ? Plan.soonHTML() : '<div class="test-arrow" aria-hidden="true"></div>'; // the badge takes the arrow's place
   // Build math list (15 tests)
   document.getElementById('math-list').innerHTML = Array.from({length:15},(_,i)=>{
     const n=i+1, id=`mathtest${String(n).padStart(2,'0')}`, name=`Practice Test ${n}`;
-    return `<div class="test-row" onclick="showMods('math','${id}','${name}')" data-past-group="${Past.groupAttr('math', 'math', MODS.map(m => name + ' · Module ' + m))}">
+    return `<div ${rowOpen(n, `showMods('math','${id}','${name}')`)} data-past-group="${Past.groupAttr('math', 'math', MODS.map(m => name + ' · Module ' + m))}">
       <div class="test-info pe-slot"><div class="test-name">${name}</div><div class="test-detail">Module 1A, 1B, 2A, 2B · 21–22 questions each · 35 min · Multiple choice &amp; free response · Calculator &amp; Desmos</div></div>
-      <div class="test-right"><div class="test-arrow" aria-hidden="true"></div></div>
+      <div class="test-right">${rowSoon(n)}</div>
     </div>`;
   }).join('');
 
   // Build english list (13 tests)
   document.getElementById('eng-list').innerHTML = Array.from({length:13},(_,i)=>{
     const n=i+1, id=`test${String(n).padStart(2,'0')}`, name=`Practice Test ${n}`;
-    return `<div class="test-row" onclick="showMods('english','${id}','${name}')" data-past-group="${Past.groupAttr('english', 'english', MODS.map(m => name + ' · Module ' + m))}">
+    return `<div ${rowOpen(n, `showMods('english','${id}','${name}')`)} data-past-group="${Past.groupAttr('english', 'english', MODS.map(m => name + ' · Module ' + m))}">
       <div class="test-info pe-slot"><div class="test-name">${name}</div><div class="test-detail">Module 1A, 1B, 2A, 2B · 27 questions each · 32 min · All 4 skill domains</div></div>
-      <div class="test-right"><div class="test-arrow" aria-hidden="true"></div></div>
+      <div class="test-right">${rowSoon(n)}</div>
     </div>`;
   }).join('');
 
   // Build full-length test list (10 tests)
   document.getElementById('full-list').innerHTML = Array.from({length:10},(_,i)=>{
     const n=i+1, name=`Full-Length Test ${n}`;
-    return `<div class="test-row" onclick="window.location.href='fulltest.html?test=${n}'" data-past="${Past.attr('fulltests', 'fulltest', name)}">
+    return `<div ${rowOpen(n, `window.location.href='fulltest.html?test=${n}'`)} data-past="${Past.attr('fulltests', 'fulltest', name)}">
       <div class="test-info pe-slot"><div class="test-name">${name}</div><div class="test-detail">R&amp;W Module 1 &amp; 2 (27 questions each) · Math Module 1 &amp; 2 (22 questions each) · ~2h 14m total</div></div>
-      <div class="test-right"><div class="test-arrow" aria-hidden="true"></div></div>
+      <div class="test-right">${rowSoon(n)}</div>
     </div>`;
   }).join('');
 
   // Build adaptive test list (10 tests)
   document.getElementById('adaptive-list').innerHTML = Array.from({length:10},(_,i)=>{
     const n=i+1, name=`Adaptive Test ${n}`;
-    return `<div class="test-row" onclick="window.location.href='fulltest.html?mode=adaptive&test=${n}'" data-past="${Past.attr('adaptive', 'fulltest', name)}">
+    return `<div ${rowOpen(n, `window.location.href='fulltest.html?mode=adaptive&test=${n}'`)} data-past="${Past.attr('adaptive', 'fulltest', name)}">
       <div class="test-info pe-slot"><div class="test-name">${name}</div><div class="test-detail">R&amp;W Module 1 &amp; 2 (27 questions each) · Math Module 1 &amp; 2 (22 questions each) · Module 2 adapts to Module 1 · ~2h 14m total</div></div>
-      <div class="test-right"><div class="test-arrow" aria-hidden="true"></div></div>
+      <div class="test-right">${rowSoon(n)}</div>
     </div>`;
   }).join('');
 
@@ -742,11 +746,13 @@
       const m = idx + 1;
       const mins = Math.max(1, Math.round(size * (isMath ? 35 / 22 : 32 / 27)));
       const past = isMath ? Past.attr('drills', 'math', `${curDrillTopic.skill} · Set ${m}`) : Past.attr('drills', 'drill', `${curDrillTopic.skill} · Module ${m}`);
-      return `<div class="mod-card" onclick="launchDrill(${m})" data-past="${past}">
+      // Free plan (plan.js): the first 3 sets of each skill are open; the rest are greyed out with "Coming soon".
+      const lk = !!(window.Plan && Plan.drillLocked(m));
+      return `<div ${lk ? 'class="mod-card pl-locked" aria-disabled="true"' : `class="mod-card" onclick="launchDrill(${m})"`} data-past="${past}">
         <div class="mod-card-top"><div class="mod-arrow" aria-hidden="true"></div></div>
         <div class="mod-card-name">${isMath ? 'Set' : 'Module'} ${m}</div>
         <div class="mod-card-detail">${size} questions · ~${mins} min</div>
-        <div class="chips"><span class="chip">${curDrillTopic.skill}</span></div>
+        <div class="chips"><span class="chip">${curDrillTopic.skill}</span></div>${lk ? Plan.soonHTML() : ''}
       </div>`;
     }).join('');
     show('drillmods');

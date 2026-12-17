@@ -34,12 +34,14 @@
     '<div class="sb-label">You</div>' +
     a('weakness.html', 'weak', 'Weakness Profile', 'weakness.html') +
     a('previous-scores.html', 'hist', 'Previous Scores', 'previous-scores.html') +
-    a('premium.html', 'prem', 'Premium', 'premium.html') +
+    // Premium isn't on sale yet: plan.js adds its link (and Admin) for the admin only.
     a('settings.html', 'set', 'Settings', 'settings.html') +
     '</nav><div class="sb-foot">Digital SAT · 2025–2026<br>Not affiliated with College Board</div>';
   // Show the sidebar as soon as <body> exists, without waiting for big scripts
   // further down the page (e.g. the 4 MB question bank) to download.
   function mount() { document.body.insertBefore(el, document.body.firstChild); }
+  // plan.js adds the admin's "Admin" link to this sidebar.
+  if (!window.Plan) { var ps = document.createElement('script'); ps.src = 'plan.js?v=2'; document.head.appendChild(ps); }
   if (document.body) mount();
   else new MutationObserver(function (_, obs) {
     if (document.body) { obs.disconnect(); mount(); }

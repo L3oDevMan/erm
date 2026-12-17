@@ -853,6 +853,11 @@ function buildMathModule(rng, excludeIds, mix) {
 
 // ── Initialize all sections ──
 async function initFullTest() {
+  // Free plan (plan.js): Full and Adaptive Tests 1–5 only.
+  if (window.Plan && Plan.testLocked(fullTestNum)) {
+    Plan.showLocked(document.getElementById('loading-screen'), ADAPTIVE ? 'index.html#adaptive' : 'index.html#fulltests');
+    return;
+  }
   if (typeof QUESTION_BANK === 'undefined' || typeof MATH_MODULES === 'undefined') {
     document.getElementById('loading-label').textContent = 'Error: questionbank.js or math_modules.js not found.';
     return;
@@ -2308,6 +2313,7 @@ async function showFinalReport() {
 
 </script>
 <script src="auth.js"></script>
+<script src="plan.js?v=2"></script>
 <script src="report.js"></script>
 </body>
 </html>

@@ -257,6 +257,8 @@ window.SATReportContext = () => ({ module: contextLabel });
 
 // ── Load questions from the API (no answers included) ───────────
 async function initTest() {
+  // Free plan (plan.js): the first 3 modules of each skill only.
+  if (window.Plan && Plan.drillLocked(moduleNum)) { Plan.showLocked(document.getElementById('loading-screen'), 'index.html#drills'); return; }
   let rawQuestions;
   try {
     const res = await fetch(`${API_BASE}/api/module?bank=${encodeURIComponent(moduleKey)}`);
@@ -1213,6 +1215,7 @@ function openReport() {
 }
 </script>
 <script src="auth.js"></script>
+<script src="plan.js?v=2"></script>
 <script src="report.js"></script>
 <script src="kbd.js"></script>
 </body>

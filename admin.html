@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script>(function(){try{var t=localStorage.getItem('sat-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — SATLab</title>
+  <link rel="icon" type="image/svg+xml" href="brand/satlab-icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0B1020" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --black:#111111; --gray-dark:#3A3A3A; --gray-mid:#767676; --gray-light:#C4C4C4; --gray-border:#DCDCDC; --gray-bg:#F5F5F5; --white:#f2f6fc; }
+    :root[data-theme="dark"] { --black:#EDEDED; --gray-dark:#C7C7C7; --gray-mid:#9A9A9A; --gray-light:#5A5A5A; --gray-border:#333333; --gray-bg:#1B1B1B; --white:#08122a; }
+    html, body { font-family:'DM Sans',sans-serif; background:var(--white); color:var(--black); min-height:100vh; font-size:15px; -webkit-font-smoothing:antialiased; }
+    .page { display:flex; min-height:100vh; flex-direction:column; }
+
+    .site-header { display:flex; align-items:center; justify-content:space-between; padding:0 2.5rem; height:56px; border-bottom:1px solid var(--gray-border); background:var(--white); position:sticky; top:0; z-index:100; }
+    .logo { cursor:pointer; }
+    .hdr-right { display:flex; align-items:center; gap:1.5rem; }
+    .breadcrumb { font-size:13px; color:var(--gray-mid); display:flex; align-items:center; gap:8px; }
+    .breadcrumb .sep { color:var(--gray-light); }
+    .breadcrumb .crumb { cursor:pointer; }
+    .breadcrumb .crumb:hover { color:var(--black); }
+    .breadcrumb .cur { color:var(--black); font-weight:500; }
+    .back-btn { font-size:13px; color:var(--gray-mid); background:none; border:1px solid var(--gray-border); border-radius:6px; padding:6px 14px; cursor:pointer; }
+    .back-btn:hover { color:var(--black); border-color:var(--black); }
+
+    .ad-hero { padding:4rem 2.5rem 2.5rem; max-width:860px; margin:0 auto; width:100%; }
+    .ad-title { font-family:'Source Serif 4',serif; font-size:clamp(32px,5vw,44px); font-weight:300; line-height:1.12; margin-bottom:.75rem; }
+    .ad-sub { font-size:14px; color:var(--gray-mid); max-width:520px; line-height:1.7; }
+    .divider { border:none; border-top:1px solid var(--gray-border); margin:0 2.5rem; }
+    .ad-section { max-width:860px; margin:0 auto; width:100%; padding:2.5rem; flex:1; }
+    .group-label { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--gray-mid); margin-bottom:1.25rem; display:flex; align-items:center; gap:12px; }
+    .group-label::after { content:''; flex:1; height:1px; background:var(--gray-border); }
+
+    .ad-gate { font-size:14px; line-height:1.7; color:var(--gray-mid); }
+    .ad-gate a { color:var(--black); }
+
+    .ad-status { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:14px 16px; border-radius:10px; background:var(--gray-bg); border:1px solid var(--gray-border); font-size:14px; margin-bottom:1.5rem; }
+    .ad-status b { font-weight:600; }
+    .ad-pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; background:var(--black); color:var(--white); }
+    .ad-pill.is-free { background:transparent; color:var(--gray-mid); border:1px solid var(--gray-border); }
+
+    .plan-options { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:1rem; }
+    .plan-option { display:flex; flex-direction:column; text-align:left; border:1px solid var(--gray-border); border-radius:8px; padding:1.1rem 1.1rem 1rem; background:transparent; color:inherit; font:inherit; cursor:pointer; transition:border-color .15s, background .15s; }
+    .plan-option:hover { border-color:var(--gray-mid); }
+    .plan-option[aria-checked="true"] { border-color:var(--black); background:var(--gray-bg); }
+    .plan-option:disabled { cursor:progress; opacity:.6; }
+    .plan-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:.5rem; }
+    .plan-name { font-size:14px; font-weight:600; }
+    .plan-check { width:16px; height:16px; border-radius:50%; border:1px solid var(--gray-border); flex-shrink:0; position:relative; }
+    .plan-option[aria-checked="true"] .plan-check { border-color:var(--black); }
+    .plan-option[aria-checked="true"] .plan-check::after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--black); }
+    .plan-desc { font-size:12.5px; line-height:1.55; color:var(--gray-mid); }
+
+    .ad-msg { min-height:1.4em; margin-top:1rem; font-size:13px; }
+    .ad-msg.err { color:#c0392b; }
+    .ad-note { margin-top:2rem; padding:14px 16px; border-radius:10px; border:1px dashed var(--gray-border); font-size:13px; line-height:1.65; color:var(--gray-mid); }
+    .ad-note b { color:var(--black); font-weight:600; }
+    .ad-note a { color:var(--black); }
+
+    .site-footer { border-top:1px solid var(--gray-border); padding:1.25rem 2.5rem; display:flex; align-items:center; justify-content:space-between; margin-top:auto; font-size:12px; color:var(--gray-mid); }
+
+    @media (max-width:700px) {
+      .site-header,.ad-hero,.ad-section { padding-left:1.25rem; padding-right:1.25rem; }
+      .divider { margin:0 1.25rem; }
+      .breadcrumb { display:none; }
+      .plan-options { grid-template-columns:1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="theme.css?v=9" />
+  <script src="sidebar.js?v=14"></script>
+  <script src="kbd.js"></script>
+</head>
+<body>
+
+<div class="page">
+  <header class="site-header">
+    <div class="logo" onclick="window.location.href='index.html'"><img class="mark on-dark" src="brand/satlab-icon-white.svg" alt="" width="36" height="36" /><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="70" height="22" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="70" height="22" /></div>
+    <div class="hdr-right">
+      <div class="breadcrumb"><span class="crumb" onclick="window.location.href='index.html'">Home</span><span class="sep">/</span><span class="cur">Admin</span></div>
+      <button class="back-btn is-back" onclick="window.location.href='index.html'">Back</button>
+    </div>
+  </header>
+
+  <div class="ad-hero">
+    <h1 class="ad-title">Admin</h1>
+    <p class="ad-sub">Switch this account between plans to test what Premium and AI Pro users see.</p>
+  </div>
+  <hr class="divider" />
+
+  <div class="ad-section">
+    <div id="ad-gate" class="ad-gate" role="status">Checking your account…</div>
+
+    <div id="ad-panel" hidden>
+      <h2 class="group-label">Test plan</h2>
+      <div class="ad-status" aria-live="polite">
+        <span>This browser is on</span> <span class="ad-pill" id="ad-cur">—</span>
+        <span id="ad-when"></span>
+      </div>
+
+      <div class="plan-options" role="radiogroup" aria-label="Test plan">
+        <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="free">
+          <span class="plan-top"><span class="plan-name">Free</span><span class="plan-check"></span></span>
+          <span class="plan-desc">What everyone gets today. Clears the test plan.</span>
+        </button>
+        <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="premium">
+          <span class="plan-top"><span class="plan-name">SATLAB Học</span><span class="plan-check"></span></span>
+          <span class="plan-desc">Premium. <code>Plan.has('premium')</code> is true.</span>
+        </button>
+        <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="pro">
+          <span class="plan-top"><span class="plan-name">SATLAB Học + AI Pro</span><span class="plan-check"></span></span>
+          <span class="plan-desc">Premium and AI Pro. <code>Plan.has('premium')</code> and <code>Plan.has('aipro')</code> are true.</span>
+        </button>
+      </div>
+      <div class="ad-msg" id="ad-msg" role="status"></div>
+
+      <div class="ad-note">
+        <b>Test only.</b> The plan is saved in this browser for your account. Nothing is charged and nothing is sent to the server.
+        Other devices and other accounts stay on Free, and logging out turns it off.
+        No features are locked behind a plan yet, so for now the visible change is on the <a href="premium.html">Premium page</a>,
+        which marks your current plan. New premium features can check <code>Plan.has('premium')</code> or <code>Plan.has('aipro')</code> from <code>plan.js</code>.
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer"><span>SATLab admin</span><span>Not affiliated with College Board</span></footer>
+</div>
+
+<script src="auth.js"></script>
+<script src="plan.js?v=2"></script>
+<script>
+  (function () {
+    const gate = document.getElementById('ad-gate');
+    const panel = document.getElementById('ad-panel');
+    const msg = document.getElementById('ad-msg');
+    const buttons = Array.from(document.querySelectorAll('.plan-option'));
+
+    function paint() {
+      const p = Plan.get();
+      const cur = document.getElementById('ad-cur');
+      cur.textContent = Plan.info(p).name;
+      cur.classList.toggle('is-free', p === 'free');
+      const at = Plan.testPlanSetAt();
+      const d = at ? new Date(at) : null;
+      document.getElementById('ad-when').textContent = p !== 'free' && d && !isNaN(d)
+        ? '· set ' + d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      buttons.forEach(b => b.setAttribute('aria-checked', String(b.dataset.plan === p)));
+    }
+
+    buttons.forEach(b => b.addEventListener('click', async () => {
+      msg.className = 'ad-msg'; msg.textContent = '';
+      buttons.forEach(x => x.disabled = true);
+      try {
+        const p = await Plan.setTestPlan(b.dataset.plan);
+        msg.textContent = p === 'free' ? 'Back on Free.' : 'Done: this browser is now on ' + Plan.info(p).name + '.';
+      } catch (e) {
+        msg.className = 'ad-msg err'; msg.textContent = e.message || 'Could not change the plan.';
+      }
+      buttons.forEach(x => x.disabled = false);
+      paint();
+    }));
+
+    (async () => {
+      if (!authIsLoggedIn()) {
+        gate.innerHTML = 'This page is for the site admin. <a href="login.html">Log in</a> with the admin account to use it.';
+        return;
+      }
+      if (!(await Plan.isAdmin())) {
+        gate.textContent = "This account can't use the admin page.";
+        return;
+      }
+      gate.hidden = true;
+      panel.hidden = false;
+      paint();
+    })();
+  })();
+</script>
+</body>
+</html>

@@ -11,6 +11,10 @@
     gtag('js', new Date());
     gtag('config', 'G-TMX8HFTQVZ');
   </script>
+  <!-- Premium isn't on sale yet: only the admin sees this page; everyone else is sent home (plan.js check below). -->
+  <style>html.pl-wait body { visibility: hidden; }</style>
+  <script>document.documentElement.classList.add('pl-wait');</script>
+  <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Premium — SATLab</title>
   <meta name="description" content="SATLab Học và SATLab Học + AI Pro: các gói học SAT trả một lần cho 6 tháng." />
@@ -93,7 +97,7 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=9" />
-  <script src="sidebar.js?v=12"></script>
+  <script src="sidebar.js?v=14"></script>
   <script src="kbd.js"></script>
 </head>
 <body>
@@ -174,7 +178,22 @@
 </div>
 
 <script src="auth.js"></script>
+<script src="plan.js?v=2"></script>
 <script>
+  Plan.isAdminCached().then(function (ok) {
+    if (ok) document.documentElement.classList.remove('pl-wait'); else location.replace('index.html');
+  });
+  // The plan this account is on (plan.js; today only the admin's test plan): its card says so instead of offering it.
+  (function () {
+    if (!window.Plan || Plan.get() === 'free') return;
+    var p = Plan.get(), ctas = document.querySelectorAll('.pr-card .pr-cta');
+    function mark(btn, text) {
+      btn.disabled = true; btn.style.cursor = 'default'; btn.style.opacity = '.7';
+      btn.textContent = text; btn.classList.add('is-current');
+    }
+    if (p === 'premium') mark(ctas[0], 'Gói hiện tại của bạn');
+    if (p === 'pro') { mark(ctas[1], 'Gói hiện tại của bạn'); mark(ctas[0], 'Đã có trong gói của bạn'); }
+  })();
   (function () {
     var ov = document.getElementById('pr-ov');
     function close() { ov.classList.remove('open'); }
