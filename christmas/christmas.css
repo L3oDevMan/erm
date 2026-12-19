@@ -12,21 +12,23 @@
    everyday look, so nothing moves or changes colour while someone is
    working through questions.
 
-   On and off: theme.css imports this file, and the block at the end of
-   kbd.js adds class "xmas-off" to <html> from 2 January 2027, which
-   switches every rule here off. To remove the theme for good, delete that
-   block, the @import line at the top of theme.css, and this folder.
+   On and off: theme.css imports this file, but nothing here applies until
+   the block at the end of kbd.js adds class "xmas-on" to <html>. It does
+   that until the end of 1 January 2027 and never after, so from 2 January
+   the site looks as it always did, even before any script has run. To
+   remove the theme for good, delete that block, the @import line at the
+   top of theme.css, and this folder.
    Every rule below starts with the same gate, so nothing leaks.
    ═══════════════════════════════════════════════════════════ */
 
 /* ── 1. Colours ────────────────────────────────────────────── */
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) {
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) {
   --xmas-red:#B3202C; --xmas-green:#1B7A46;
   --brand-blue:#B3202C;
   --accent:#B3202C; --accent-hover:#8E1721; --accent-soft:#FBE8E5; --accent-ink:#8E1721; --on-accent:#ffffff;
   --dash:repeating-linear-gradient(90deg,var(--xmas-red) 0 12px,transparent 12px 18px,var(--xmas-green) 18px 30px,transparent 30px 36px);
 }
-html[data-theme="dark"]:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) {
+html[data-theme="dark"].xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) {
   --xmas-red:#FF8478; --xmas-green:#5BD08A;
   --brand-blue:#B3202C;
   --accent:#FF8478; --accent-hover:#FFA69C; --accent-soft:#3D1A1D; --accent-ink:#FFA69C; --on-accent:#2A0709;
@@ -37,42 +39,42 @@ html[data-theme="dark"]:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-b
 /* Two fixed layers behind the links, moved with transform only (cheap to
    animate). Each is one tile taller than the screen and slides down by
    exactly one tile, so the loop has no seam. */
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::before,
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::after {
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::before,
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::after {
   content:''; position:fixed; z-index:-1; left:0; top:-240px; width:var(--sb-w); height:calc(100vh + 240px);
   pointer-events:none; background:url("snow-far.svg") 0 0 / 240px 240px repeat;
   animation:xmas-snow 34s linear infinite;
 }
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::after {
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::after {
   background-image:url("snow-near.svg"); background-position:60px 0; animation-duration:19s;
 }
 @keyframes xmas-snow { to { transform:translateY(240px); } }
 
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand { position:relative; }
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand { position:relative; }
 /* the lights hang from the top edge of the sidebar, above the wordmark */
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand::after {
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand::after {
   content:''; position:absolute; left:-.85rem; right:-.85rem; top:-1.25rem; height:20px; pointer-events:none;
   background:url("lights-a.svg") -14px 0 / 96px 20px repeat-x;
   animation:xmas-twinkle 2.4s steps(1) infinite;
 }
 @keyframes xmas-twinkle { 50% { background-image:url("lights-b.svg"); } }
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand::before {
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand::before {
   content:''; position:absolute; left:8.5px; top:4.5px; width:20px; height:16.25px; pointer-events:none;
   background:url("hat.svg") center / contain no-repeat; transform:rotate(-16deg); transform-origin:0 0;
 }
 
 /* ── 3. Home: a greeting over the headline, hung with the four answer choices as
    baubles, and snow on the countdown card ── */
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .home-hero .hero-grid > div:first-child::before {
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .home-hero .hero-grid > div:first-child::before {
   content:'Merry Christmas from SATLab'; display:block; width:fit-content; margin-bottom:1.1rem; padding-left:86px;
   font:600 14px/30px var(--font-ui); letter-spacing:.01em; color:var(--xmas-red);
   background:url("baubles.svg") left top / 76px 30px no-repeat;
 }
-html.xmas-ny:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .home-hero .hero-grid > div:first-child::before {
+html.xmas-ny.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .home-hero .hero-grid > div:first-child::before {
   content:'Happy New Year from SATLab';
 }
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .countdown-widget { position:relative; }
-html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .countdown-widget::before {
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .countdown-widget { position:relative; }
+html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .countdown-widget::before {
   content:''; position:absolute; left:-4px; right:-4px; top:-10px; height:24px; pointer-events:none;
   background:url("snowcap.svg") center / 100% 100% no-repeat;
   filter:drop-shadow(0 1px 1px rgba(11,16,32,.22));
@@ -83,11 +85,11 @@ html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .countdown-wid
 .labi .xmas-hat .xh-fur-edge { fill:none; stroke:#C9D1DE; stroke-width:17; stroke-linecap:round; }
 .labi .xmas-hat .xh-fur { fill:none; stroke:#fff; stroke-width:14; stroke-linecap:round; }
 .labi .xmas-hat .xh-pom { fill:#fff; stroke:#C9D1DE; stroke-width:1.5; }
-html.xmas-off .labi .xmas-hat { display:none; }
+html:not(.xmas-on) .labi .xmas-hat { display:none; }
 
 /* ── 5. People who ask for less motion get still snow and steady lights ── */
 @media (prefers-reduced-motion:reduce) {
-  html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::before,
-  html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::after,
-  html:not(.xmas-off):not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand::after { animation:none; }
+  html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::before,
+  html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sidebar::after,
+  html.xmas-on:not(:has(body.exam, .tester-badge, .top-bar)) .sb-brand::after { animation:none; }
 }
