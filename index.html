@@ -25,46 +25,55 @@
     /* everything else: theme.css (shared) and home.css (this page) */
   </style>
   <link rel="stylesheet" href="theme.css?v=9" />
-  <link rel="stylesheet" href="home.css?v=7" />
+  <link rel="stylesheet" href="home.css?v=8" />
 </head>
 <body class="site-index">
 
-<aside class="sidebar" aria-label="Main navigation">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
   <div class="sb-brand" onclick="show('home')"><img class="wm" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="95" height="30" /></div>
+  <!-- Six rows; Tests, Practice and Your progress open to show their pages. On phones this whole panel is the menu (sidebar.js). -->
   <nav class="sb-nav">
-    <button class="sb-link active" data-nav="home" onclick="show('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <div class="sb-label">Practice</div>
-    <button class="sb-link" onclick="window.location.href='foundation.html'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M8 7h8M8 11h6"/></svg>SATLAB Foundation</button>
-    <button class="sb-link" data-nav="adaptive" onclick="show('adaptive')"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>Adaptive Test</button>
-    <button class="sb-link" data-nav="math" onclick="show('math')"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Math</button>
-    <button class="sb-link" data-nav="english" onclick="show('english')"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h16"/></svg>Writing</button>
-    <button class="sb-link" data-nav="fulltests" onclick="show('fulltests')"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>Full Test</button>
-    <button class="sb-link" data-nav="drills" onclick="show('drills')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Topical Drills</button>
-    <button class="sb-link" data-nav="recall" onclick="show('recall')"><svg viewBox="0 0 24 24"><path d="M12 5c-4.5 0-8 3.6-9 7 1 3.4 4.5 7 9 7s8-3.6 9-7c-1-3.4-4.5-7-9-7z"/><path d="M9.5 12a2.5 2.5 0 1 0 5 0"/></svg>Active Recall</button>
-    <button class="sb-link" data-nav="hard" onclick="show('hard')"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Hard Question Bank</button>
-    <button class="sb-link" data-nav="dojo" onclick="show('dojo')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 17c3-9 6-9 8-4s4 2 6-6"/></svg>Desmos Dojo</button>
+    <button class="sb-link active" data-nav="home" onclick="show('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <details class="sb-group" data-group="tests" open>
+      <summary class="sb-link sb-sum"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>Tests</summary>
+      <div class="sb-sub">
+        <button class="sb-link" data-nav="adaptive" onclick="show('adaptive')">Adaptive Test</button>
+        <button class="sb-link" data-nav="fulltests" onclick="show('fulltests')">Full Test</button>
+        <button class="sb-link" data-nav="math" onclick="show('math')">Math</button>
+        <button class="sb-link" data-nav="english" onclick="show('english')">Reading &amp; Writing</button>
+      </div>
+    </details>
+    <details class="sb-group" data-group="practice">
+      <summary class="sb-link sb-sum"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Practice</summary>
+      <div class="sb-sub">
+        <button class="sb-link" onclick="window.location.href='foundation.html'">SATLab Foundation</button>
+        <button class="sb-link" data-nav="drills" onclick="show('drills')">Topical Drills</button>
+        <button class="sb-link" data-nav="recall" onclick="show('recall')">Active Recall</button>
+        <button class="sb-link" data-nav="hard" onclick="show('hard')">Hard Question Bank</button>
+        <button class="sb-link" data-nav="dojo" onclick="show('dojo')">Desmos Dojo</button>
+        <button class="sb-link" data-nav="recycles" onclick="show('recycles')" style="display:none">Recycles</button>
+      </div>
+    </details>
     <button class="sb-link" onclick="window.location.href='games.html'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h4M9 7v4"/><circle cx="15.5" cy="9.5" r="1"/><circle cx="17.5" cy="12" r="1"/><path d="M6.5 5h11A4.5 4.5 0 0 1 22 9.5v4a4 4 0 0 1-7.2 2.4L14 15h-4l-.8.9A4 4 0 0 1 2 13.5v-4A4.5 4.5 0 0 1 6.5 5z"/></svg>SAT Games</button>
-    <button class="sb-link" data-nav="recycles" onclick="show('recycles')" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 19H4.5a1.5 1.5 0 0 1-1.3-2.25L5.6 12.6"/><path d="M11 19h8.5a1.5 1.5 0 0 0 1.3-2.25l-1.7-2.95"/><path d="M14 16l-3 3 3 3"/><path d="M8.6 7.5 10.7 4a1.5 1.5 0 0 1 2.6 0l2.6 4.5"/><path d="M15 4.6l.9 4-4 .9"/><path d="M3 9.5l2.6 3.1 3.1-2.6"/></svg>Recycles</button>
-    <div class="sb-label">You</div>
-    <button class="sb-link" onclick="window.location.href='weakness.html'"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Weakness Profile</button>
-    <button class="sb-link" onclick="window.location.href='previous-scores.html'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Previous Scores</button>
-    <button class="sb-link" onclick="window.location.href='settings.html'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button>
+    <details class="sb-group" data-group="you">
+      <summary class="sb-link sb-sum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Your progress</summary>
+      <div class="sb-sub">
+        <button class="sb-link" onclick="window.location.href='weakness.html'">Weakness Profile</button>
+        <button class="sb-link" onclick="window.location.href='previous-scores.html'">Previous Scores</button>
+      </div>
+    </details>
+    <button class="sb-link" onclick="window.location.href='settings.html'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button>
   </nav>
-  <div class="sb-foot">Digital SAT · 2025–2026<br>Not affiliated with College Board</div>
+  <div class="sb-foot">Not affiliated with College Board</div>
 </aside>
+<script src="sidebar.js?v=13"></script>
 
 <!-- HOME -->
 <div id="home" class="page active">
   <header class="site-header">
     <div class="logo" onclick="show('home')"><img class="mark on-dark" src="brand/satlab-icon-white.svg" alt="" width="36" height="36" /><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="70" height="22" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="70" height="22" /></div>
     <div class="hdr-right">
-      <span class="hdr-meta">Digital SAT · 2025–2026</span>
       <span id="account-status"></span>
-      <button class="back-btn" onclick="window.location.href='weakness.html'">Weakness Profile</button>
-      <button class="back-btn" onclick="window.location.href='previous-scores.html'">Previous Scores</button>
-      <button class="settings-btn" onclick="window.location.href='settings.html'" title="Settings" aria-label="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      </button>
     </div>
   </header>
   <section class="home-hero">
@@ -76,95 +85,127 @@
           <button class="btn-primary hero-btn" onclick="show('adaptive')">Take an adaptive test</button>
           <button class="btn-secondary hero-btn" onclick="show('drills')">Drill a skill</button>
         </div>
-        <ul class="hero-facts"><li>28 practice tests</li><li>2,724 questions</li><li>10 skill drills</li></ul>
+        <ul class="hero-facts"><li>28 practice tests</li><li>2,724 questions</li><li>29 skills to drill</li></ul>
       </div>
-      <div class="countdown-widget" id="countdown-widget" role="timer" aria-label="Time until the next SAT">
-        <img class="cd-mark" src="brand/satlab-icon-white.svg" alt="" width="92" height="92" />
-        <div class="countdown-label">Time until the <strong id="cd-month">—</strong> SAT</div>
-        <div class="countdown-nums">
-          <div class="countdown-unit"><div class="val" id="cd-days">--</div><div class="lbl">days</div></div>
-          <div class="countdown-unit"><div class="val" id="cd-hours">--</div><div class="lbl">hours</div></div>
-          <div class="countdown-unit"><div class="val" id="cd-mins">--</div><div class="lbl">minutes</div></div>
-          <div class="countdown-unit"><div class="val" id="cd-secs">--</div><div class="lbl">seconds</div></div>
+      <div class="hero-side">
+        <!-- A drawing of the test screen with a made-up sample question. Swap it for a real screenshot any time. -->
+        <div class="hero-shot" role="img" aria-label="The SATLab test screen, showing a sample math question with four answer choices">
+          <div aria-hidden="true">
+            <div class="hs-bar"><b>Section 2: Math</b><b class="hs-time">28:14</b><span class="hs-tools"><span>Calculator</span><span>Reference</span></span></div>
+            <div class="hs-dash"></div>
+            <div class="hs-body">
+              <div class="hs-qhead"><span class="hs-qnum">7</span><span>Mark for Review</span></div>
+              <p class="hs-q">If 3<i>x</i> + 7 = 28, what is the value of 6<i>x</i> + 5?</p>
+              <div class="hs-choice"><span class="hs-letter">A</span>26</div>
+              <div class="hs-choice on"><span class="hs-letter">B</span>47</div>
+              <div class="hs-choice"><span class="hs-letter">C</span>49</div>
+              <div class="hs-choice"><span class="hs-letter">D</span>61</div>
+            </div>
+            <div class="hs-dash"></div>
+            <div class="hs-bar hs-foot"><b>Practice Test 4</b><span class="hs-nav">Question 7 of 22</span><span class="hs-tools"><span class="hs-pill">Back</span><span class="hs-pill">Next</span></span></div>
+          </div>
+        </div>
+        <div class="countdown-widget" id="countdown-widget" role="timer" aria-label="Time until the next SAT">
+          <img class="cd-mark" src="brand/satlab-icon-white.svg" alt="" width="92" height="92" />
+          <div class="countdown-label">Time until the <strong id="cd-month">—</strong> SAT</div>
+          <div class="countdown-nums">
+            <div class="countdown-unit"><span class="val" id="cd-days">--</span> <span class="lbl">days</span></div>
+            <div class="countdown-unit"><span class="val" id="cd-hours">--</span> <span class="lbl">hours</span></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
   <section class="areas" aria-label="Practice">
     <h2>Tests</h2>
+    <div class="start-card">
+      <div class="start-text">
+        <p class="start-kicker">New here?</p>
+        <h3>Start with the adaptive test</h3>
+        <p class="start-desc">A full SAT in 4 modules, about 2h 14m. Your Module 1 result decides whether Module 2 is harder or easier.</p>
+      </div>
+      <button class="btn-primary hero-btn" onclick="show('adaptive')">Start the test</button>
+      <svg class="labi" viewBox="0 0 160 184" role="img" aria-label="Labi, the SATLab coach" focusable="false">
+        <ellipse class="lb-shadow" cx="80" cy="176" rx="40" ry="6"/>
+        <g class="lb-all">
+        <path class="lb-coat" d="M46 122 Q80 108 114 122 L122 164 Q80 174 38 164 Z"/>
+        <path class="lb-shirt" d="M68 117 L80 140 L92 117 Z"/>
+        <path class="lb-coatline" d="M80 140 L80 170"/>
+        <circle class="lb-btn" cx="84" cy="150" r="2"/><circle class="lb-btn" cx="84" cy="160" r="2"/>
+        <rect class="lb-badge" x="94" y="134" width="14" height="9" rx="2"/>
+        <path class="lb-coat" d="M48 126 Q32 140 38 156 Q45 161 50 154 Q48 142 58 134 Z"/>
+        <g class="lb-arm">
+        <path class="lb-coat" d="M112 126 Q128 136 124 152 Q118 158 113 152 Q116 141 104 134 Z"/>
+        <g class="lb-pencil"><rect x="119" y="118" width="7" height="34" rx="2" transform="rotate(18 122 135)"/><path class="lb-pencil-tip" d="M124.5 110 L119 119 L126 121 Z" transform="rotate(18 122 135)"/></g>
+        <circle class="lb-skin" cx="120" cy="150" r="6"/>
+        </g>
+        <g class="lb-head">
+        <circle class="lb-skin" cx="80" cy="70" r="47"/>
+        <path class="lb-hair" d="M33 74 Q26 24 80 20 Q134 24 127 74 Q122 54 108 47 Q100 60 82 55 Q66 62 58 47 Q42 54 33 74 Z"/>
+        <path class="lb-hair" d="M33 70 Q30 92 38 104 Q36 86 40 74 Z"/><path class="lb-hair" d="M127 70 Q130 92 122 104 Q124 86 120 74 Z"/>
+        <path class="lb-band" d="M36 44 Q80 22 124 44"/>
+        <circle class="lb-gog" cx="64" cy="36" r="11"/><circle class="lb-gog" cx="96" cy="36" r="11"/>
+        <circle class="lb-gog-in" cx="64" cy="36" r="6.5"/><circle class="lb-gog-in" cx="96" cy="36" r="6.5"/>
+        <circle class="lb-glint" cx="61" cy="33" r="2"/><circle class="lb-glint" cx="93" cy="33" r="2"/>
+        <g class="lb-eyes"><ellipse cx="63" cy="78" rx="6.5" ry="8.5"/><ellipse cx="97" cy="78" rx="6.5" ry="8.5"/><circle class="lb-hl" cx="65.5" cy="74.5" r="2.4"/><circle class="lb-hl" cx="99.5" cy="74.5" r="2.4"/></g>
+        <ellipse class="lb-cheek" cx="50" cy="92" rx="7.5" ry="4.5"/><ellipse class="lb-cheek" cx="110" cy="92" rx="7.5" ry="4.5"/>
+        <path class="lb-mouth" d="M72 95 Q80 103 88 95"/>
+        </g>
+        </g>
+      </svg>
+    </div>
     <ul class="area-grid">
-      <li><a class="area" data-cat="full" href="#adaptive" onclick="show('adaptive');return false;">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>
-        <span class="area-name">Adaptive Test</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-desc">A full SAT where your Module 1 result decides whether Module 2 is harder or easier.</span>
-        <ul class="area-facts"><li>4 modules, ~2h 14m</li><li>Timer can’t be paused</li><li>Only the harder route reaches 800</li></ul>
-      </a></li>
-      <li><a class="area" data-cat="full" href="#fulltests" onclick="show('fulltests');return false;">
+      <li><a class="area" href="#fulltests" onclick="show('fulltests');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
         <span class="area-name">Full Test</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-desc">A complete Digital SAT: Reading &amp; Writing, then Math, scored out of 1600.</span>
-        <ul class="area-facts"><li>4 modules, ~2h 14m</li><li>Randomized from the question bank</li><li>Official scoring curve</li></ul>
+        <span class="area-desc">A complete Digital SAT, scored out of 1600.</span>
       </a></li>
-      <li><a class="area" data-cat="math" href="#math" onclick="show('math');return false;">
+      <li><a class="area" href="#math" onclick="show('math');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
         <span class="area-name">Math</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-desc">Algebra, advanced math, problem-solving and data analysis, geometry and trigonometry.</span>
-        <ul class="area-facts"><li>Practice Tests 1–15</li><li>21–22 questions, 35 min per module</li><li>Calculator + Desmos</li></ul>
+        <span class="area-desc">Algebra, advanced math, data analysis, geometry and trigonometry.</span>
       </a></li>
-      <li><a class="area" data-cat="rw" href="#english" onclick="show('english');return false;">
+      <li><a class="area" href="#english" onclick="show('english');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h16"/></svg>
-        <span class="area-name">Writing</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-desc">Reading comprehension, grammar, standard English conventions and rhetoric.</span>
-        <ul class="area-facts"><li>Practice Tests 1–13</li><li>27 questions, 32 min per module</li><li>1,404 official questions</li></ul>
+        <span class="area-name">Reading &amp; Writing</span><span class="test-arrow" aria-hidden="true"></span>
+        <span class="area-desc">Reading comprehension, grammar and rhetoric.</span>
       </a></li>
     </ul>
     <h2>Skill practice</h2>
     <ul class="area-grid">
-      <li><a class="area" data-cat="rw" href="#drills" onclick="show('drills');return false;">
+      <li><a class="area" href="#drills" onclick="show('drills');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
         <span class="area-name">Topical Drills</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-hook">Find your weak skill. Drill it until it’s not weak anymore.</span>
-        <span class="area-desc">Every official Reading &amp; Writing question, sorted by skill. One skill at a time, until it’s solid.</span>
-        <ul class="area-facts"><li>10 skills</li><li>94 modules</li><li>~15 questions per module</li><li>+ 19 Math skills</li></ul>
+        <span class="area-desc">Find your weak skill and drill it until it’s solid.</span>
       </a></li>
-      <li><a class="area" data-cat="rw" href="#recall" onclick="show('recall');return false;">
+      <li><a class="area" href="#recall" onclick="show('recall');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-4.5 0-8 3.6-9 7 1 3.4 4.5 7 9 7s8-3.6 9-7c-1-3.4-4.5-7-9-7z"/><path d="M9.5 12a2.5 2.5 0 1 0 5 0"/></svg>
         <span class="area-name">Active Recall</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-hook">Verbal Memory Training Intensive</span>
-        <span class="area-desc">Read for 60 seconds. Watch the passage vanish. Retell it from memory, then answer.</span>
-        <ul class="area-facts"><li>60 seconds to read</li><li>Compare with the passage and answer key</li></ul>
+        <span class="area-desc">Read for 60 seconds, then retell it from memory.</span>
       </a></li>
-      <li><a class="area" data-cat="hard" href="#hard" onclick="show('hard');return false;">
+      <li><a class="area" href="#hard" onclick="show('hard');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
         <span class="area-name">Hard Question Bank</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-hook">The questions that separate good scores from great ones.</span>
-        <span class="area-desc">Every question tagged Hard across all practice tests, in sets of 20. Same test screen and tools.</span>
-        <ul class="area-facts"><li>Math and Reading &amp; Writing</li></ul>
+        <span class="area-desc">Every question tagged Hard, in sets of 20.</span>
       </a></li>
-      <li><a class="area" data-cat="math" href="#dojo" onclick="show('dojo');return false;">
+      <li><a class="area" href="#dojo" onclick="show('dojo');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 17c3-9 6-9 8-4s4 2 6-6"/></svg>
         <span class="area-name">Desmos Dojo</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-hook">Let the calculator do the algebra.</span>
-        <span class="area-desc">Math questions that are fastest with Desmos or a Casio. Every solution names the method first, then walks through it.</span>
-        <ul class="area-facts"><li>6 methods</li><li>62 questions</li><li>Desmos + Casio</li></ul>
+        <span class="area-desc">Let the calculator do the algebra.</span>
       </a></li>
-      <li><a class="area" data-cat="rw" href="games.html">
+      <li><a class="area" href="games.html">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h4M9 7v4"/><circle cx="15.5" cy="9.5" r="1"/><circle cx="17.5" cy="12" r="1"/><path d="M6.5 5h11A4.5 4.5 0 0 1 22 9.5v4a4 4 0 0 1-7.2 2.4L14 15h-4l-.8.9A4 4 0 0 1 2 13.5v-4A4.5 4.5 0 0 1 6.5 5z"/></svg>
         <span class="area-name">SAT Games</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-hook">Word Defense: guard the base, learn the words.</span>
-        <span class="area-desc">A tower-defense game for Words in Context. Pick how many words to learn, answer to power your towers, then play again to lock them in.</span>
-        <ul class="area-facts"><li>200 common SAT words</li><li>3 questions per word</li></ul>
+        <span class="area-desc">Word Defense: guard the base, learn the words.</span>
       </a></li>
-      <li style="display:none"><a class="area" data-cat="rw" href="#recycles" onclick="show('recycles');return false;">
+      <li style="display:none"><a class="area" href="#recycles" onclick="show('recycles');return false;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19H4.5a1.5 1.5 0 0 1-1.3-2.25L5.6 12.6"/><path d="M11 19h8.5a1.5 1.5 0 0 0 1.3-2.25l-1.7-2.95"/><path d="M14 16l-3 3 3 3"/><path d="M8.6 7.5 10.7 4a1.5 1.5 0 0 1 2.6 0l2.6 4.5"/><path d="M15 4.6l.9 4-4 .9"/><path d="M3 9.5l2.6 3.1 3.1-2.6"/></svg>
         <span class="area-name">Recycles</span><span class="test-arrow" aria-hidden="true"></span>
-        <span class="area-hook">Some questions never retire.</span>
-        <span class="area-desc">39 questions that appeared in 4 or more different tests. Learn what the test keeps reusing.</span>
-        <ul class="area-facts"><li>Checked across 407 tests</li><li>7,515 questions</li></ul>
+        <span class="area-desc">Questions that appeared in 4 or more different tests.</span>
       </a></li>
     </ul>
   </section>
-  <footer class="site-footer"><div class="footer-copy"><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="54" height="17" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="54" height="17" /><span>2025–2026</span></div><div class="footer-note">Not affiliated with College Board</div></footer>
+  <footer class="site-footer"><div class="footer-copy"><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="54" height="17" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="54" height="17" /><span>Digital SAT · 2025–2026</span></div><div class="footer-note">Not affiliated with College Board</div></footer>
 </div>
 
 <!-- MATH -->
@@ -480,6 +521,7 @@
     document.getElementById(id).classList.add('active');
     const navId = ({modules:curSubj, drillmods:'drills'})[id] || id;
     document.querySelectorAll('.sb-link[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === navId));
+    if (window.SBMenu) SBMenu.sync(); // open the menu group that holds this page, and close the phone menu
     window.scrollTo(0,0);
     if (id === 'hard') HardSection.open();
     Past.decorate(document.getElementById(id));
@@ -790,16 +832,12 @@
     const diff = Math.max(0, target - new Date());
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff / 3600000) % 24);
-    const mins = Math.floor((diff / 60000) % 60);
-    const secs = Math.floor((diff / 1000) % 60);
     document.getElementById('cd-month').textContent = target.toLocaleDateString(undefined, { month: 'long' });
     document.getElementById('cd-days').textContent = String(days);
     document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-    document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
-    document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
   }
   updateCountdown();
-  setInterval(updateCountdown, 1000);
+  setInterval(updateCountdown, 30000); // days and hours only, so there is nothing ticking beside the headline
   // Back / Forward (or editing the #address): show that section. A sub-page entry shows its section.
   function routeFromUrl() {
     const h = location.hash.slice(1);

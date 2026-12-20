@@ -1,7 +1,14 @@
-/* Injects the shared sidebar on secondary pages (weakness, settings, previous scores). */
+/* The shared side menu.
+   On secondary pages (weakness, settings, previous scores, …) this file builds the menu.
+   index.html has the menu in its own markup, so there this file only wires it up.
+   Wiring, on every page: the three groups (Tests, Practice, Your progress) open one at a
+   time on a laptop, and on phones the whole menu opens full-screen from a Menu button that
+   is added to the top bar. window.SBMenu = { open, close, sync }. */
 (function () {
   var cur = location.pathname.split('/').pop();
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'home.css?v=6'; document.head.appendChild(l);
+  var el = document.querySelector('aside.sidebar');
+  var built = !el;
+  if (built) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'home.css?v=8'; document.head.appendChild(l); }
   var I = {
     home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     math:'<path d="M5 12h14M12 5v14"/>', eng:'<path d="M4 5h16M4 12h10M4 19h16"/>',
@@ -19,24 +26,99 @@
     set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
   };
   function a(href, icon, text, file) {
-    return '<a class="sb-link' + (file === cur ? ' active" aria-current="page' : '') + '" href="' + href + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + I[icon] + '</svg>' + text + '</a>';
+    return '<a class="sb-link' + (file === cur ? ' active" aria-current="page' : '') + '" href="' + href + '">' +
+      (icon ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[icon] + '</svg>' : '') + text + '</a>';
   }
-  var el = document.createElement('aside');
-  el.className = 'sidebar'; el.setAttribute('aria-label', 'Main navigation');
-  el.innerHTML =
-    '<a class="sb-brand" href="index.html"><img class="wm" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="95" height="30"></a><nav class="sb-nav">' +
-    a('index.html', 'home', 'Home') + '<div class="sb-label">Practice</div>' + a('foundation.html', 'found', 'SATLAB Foundation', 'foundation.html') + a('index.html#adaptive', 'adapt', 'Adaptive Test') +
-    a('index.html#math', 'math', 'Math') + a('index.html#english', 'eng', 'Writing') +
-    a('index.html#fulltests', 'full', 'Full Test') + a('index.html#drills', 'drill', 'Topical Drills') + a('index.html#recall', 'recall', 'Active Recall') +
-    a('index.html#hard', 'hard', 'Hard Question Bank') +
-    a('index.html#dojo', 'dojo', 'Desmos Dojo') + a('games.html', 'game', 'SAT Games', 'games.html') +
-    // Recycles is hidden for now (copyright).
-    '<div class="sb-label">You</div>' +
-    a('weakness.html', 'weak', 'Weakness Profile', 'weakness.html') +
-    a('previous-scores.html', 'hist', 'Previous Scores', 'previous-scores.html') +
-    // Premium isn't on sale yet: plan.js adds its link (and Admin) for the admin only.
-    a('settings.html', 'set', 'Settings', 'settings.html') +
-    '</nav><div class="sb-foot">Digital SAT · 2025–2026<br>Not affiliated with College Board</div>';
+  function group(key, icon, text, links) {
+    return '<details class="sb-group" data-group="' + key + '"' + (links.indexOf(' active"') > -1 ? ' open' : '') + '>' +
+      '<summary class="sb-link sb-sum"><svg viewBox="0 0 24 24" aria-hidden="true">' + I[icon] + '</svg>' + text + '</summary>' +
+      '<div class="sb-sub">' + links + '</div></details>';
+  }
+  if (built) {
+    el = document.createElement('aside');
+    el.className = 'sidebar'; el.id = 'sidebar'; el.setAttribute('aria-label', 'Main navigation');
+    el.innerHTML =
+      '<a class="sb-brand" href="index.html"><img class="wm" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="95" height="30"></a><nav class="sb-nav">' +
+      a('index.html', 'home', 'Home') +
+      group('tests', 'full', 'Tests',
+        a('index.html#adaptive', null, 'Adaptive Test') + a('index.html#fulltests', null, 'Full Test') +
+        a('index.html#math', null, 'Math') + a('index.html#english', null, 'Reading &amp; Writing')) +
+      // Recycles is hidden for now (copyright).
+      group('practice', 'drill', 'Practice',
+        a('foundation.html', null, 'SATLab Foundation', 'foundation.html') + a('index.html#drills', null, 'Topical Drills') +
+        a('index.html#recall', null, 'Active Recall') + a('index.html#hard', null, 'Hard Question Bank') + a('index.html#dojo', null, 'Desmos Dojo')) +
+      a('games.html', 'game', 'SAT Games', 'games.html') +
+      group('you', 'weak', 'Your progress',
+        a('weakness.html', null, 'Weakness Profile', 'weakness.html') + a('previous-scores.html', null, 'Previous Scores', 'previous-scores.html')) +
+      // Premium isn't on sale yet: plan.js adds its link (and Admin) for the admin only.
+      a('settings.html', 'set', 'Settings', 'settings.html') +
+      '</nav><div class="sb-foot">Not affiliated with College Board</div>';
+  }
+
+  // ── Wiring ────────────────────────────────────────────────────
+  var root = document.documentElement;
+  var phone = window.matchMedia ? window.matchMedia('(max-width:900px)') : { matches: false };
+  var groups = Array.prototype.slice.call(el.querySelectorAll('.sb-group'));
+  var lastFocus = null;
+  var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var BARS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
+  // On a laptop one group is open at a time, so the menu always fits the screen.
+  function only(g) { groups.forEach(function (o) { if (o !== g) o.open = false; }); }
+  function wide() { return !phone.matches && !root.classList.contains('menu-open'); }
+  groups.forEach(function (g) {
+    var sum = g.querySelector('summary');
+    if (sum) sum.addEventListener('click', function () { if (!g.open && wide()) only(g); }); // about to open: close the others
+  });
+
+  var closeBtn = document.createElement('button');
+  closeBtn.type = 'button'; closeBtn.className = 'sb-close'; closeBtn.setAttribute('aria-label', 'Close menu'); closeBtn.innerHTML = X;
+  closeBtn.addEventListener('click', function () { close(true); });
+  el.insertBefore(closeBtn, el.firstChild);
+
+  function setExpanded(on) {
+    Array.prototype.forEach.call(document.querySelectorAll('.menu-btn'), function (b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+  }
+  function open() {
+    lastFocus = document.activeElement;
+    root.classList.add('menu-open');
+    groups.forEach(function (g) { g.open = true; }); // on a phone the menu shows every page at once
+    setExpanded(true);
+    closeBtn.focus();
+  }
+  function close(refocus) {
+    if (!root.classList.contains('menu-open')) return;
+    root.classList.remove('menu-open');
+    setExpanded(false);
+    if (refocus && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  // Open the group that holds the current page; called by index.html each time it switches section.
+  function sync() {
+    close(false);
+    var act = el.querySelector('.sb-sub .sb-link.active');
+    var g = act && act.closest ? act.closest('.sb-group') : null;
+    if (!g) return;
+    if (wide()) only(g);
+    g.open = true;
+  }
+  // A Menu button at the end of each top bar; CSS shows it on phones only.
+  function addButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('.site-header'), function (h) {
+      if (h.querySelector('.menu-btn')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'menu-btn'; b.innerHTML = BARS;
+      b.setAttribute('aria-label', 'Open menu'); b.setAttribute('aria-controls', 'sidebar'); b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', open);
+      h.appendChild(b);
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(true); });
+  if (phone.addEventListener) phone.addEventListener('change', function () { if (!phone.matches) close(false); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons); else addButtons();
+  window.addEventListener('load', addButtons);
+  window.SBMenu = { open: open, close: close, sync: sync };
+
+  if (!built) { sync(); return; }
   // Show the sidebar as soon as <body> exists, without waiting for big scripts
   // further down the page (e.g. the 4 MB question bank) to download.
   function mount() { document.body.insertBefore(el, document.body.firstChild); }
