@@ -156,6 +156,8 @@ body:has(.site-footer .footer-note) .sb-foot { display:none; }
 .start-kicker { font:600 13px/1.4 var(--font-ui); color:var(--accent-ink); }
 .start-card h3 { margin-top:2px; font:600 24px/1.25 var(--font-serif); letter-spacing:-.01em; color:var(--ink); }
 .start-desc { margin-top:6px; font-size:15px; line-height:1.5; color:var(--ink-2); }
+.start-alt { margin-top:8px; font-size:14px; line-height:1.5; color:var(--ink-2); }
+.start-alt a { color:var(--accent-ink); font-weight:600; text-decoration:underline; text-underline-offset:2px; }
 /* Labi stands in the card's right corner, out of the text's way at every width */
 .start-card .labi { position:absolute; right:24px; bottom:4px; display:block; width:120px; height:auto; overflow:visible; }
 /* Labi, as drawn in foundation/labi.js (resting face only) */
