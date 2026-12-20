@@ -32,3 +32,14 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// Christmas theme (christmas/). On until the end of 1 January 2027, then it stays off.
+// The theme only applies while <html> has class "xmas-on", so a page looks everyday until this runs.
+// To remove it for good: delete this block, the @import line at the top of theme.css, and the christmas folder.
+(function () {
+  var now = new Date(), root = document.documentElement;
+  if (now >= new Date(2027, 0, 2)) return;
+  root.classList.add('xmas-on');
+  if (now >= new Date(2026, 11, 26)) root.classList.add('xmas-ny'); // after Christmas Day the greeting reads "Happy New Year"
+  var s = document.createElement('script'); s.src = 'christmas/christmas.js?v=1'; document.head.appendChild(s);
+})();
