@@ -273,6 +273,9 @@ window.SATReportContext = () => ({ module: contextLabel });
 
 // ── Load questions from the API (no answers included) ───────────
 async function initTest() {
+  // Free plan (plan.js): Practice Tests 1–5 only.
+  const lockN = /^test(\d+)$/.exec(testId);
+  if (lockN && window.Plan && Plan.testLocked(lockN[1])) { Plan.showLocked(document.getElementById('loading-screen'), 'index.html#english'); return; }
   let rawQuestions;
   if (HARD_MODE) {
     rawQuestions = (window.HardBank && typeof QUESTION_BANK !== 'undefined')
@@ -1258,6 +1261,7 @@ function openReport() {
 }
 </script>
 <script src="auth.js"></script>
+<script src="plan.js?v=2"></script>
 <script src="report.js"></script>
 <script src="kbd.js"></script>
 </body>

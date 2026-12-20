@@ -54,6 +54,15 @@
     .wd-btn.ghost:hover { border-color: var(--ink); }
     .wd-start { margin-top: 24px; }
     .wd-prog { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+    /* Free plan: one game a day. The setup is covered by a grey layer with a countdown to 7:00. */
+    .wd-setup { position: relative; }
+    .wd-lock { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; border-radius: inherit; background: rgba(34, 37, 44, .93); color: #fff; text-align: center; }
+    .wd-lock-k { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+    .wd-lock-t { font: 700 44px/1 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+    .wd-lock-s { font-size: 14px; opacity: .85; }
+    .wd-lock[hidden], .wd-again .acts[hidden] { display: none; }
+    .wd-again-lock { margin-top: 12px; font-size: 14.5px; color: var(--ink-2); }
+    .wd-again-lock b { font-variant-numeric: tabular-nums; color: var(--ink); }
 
     /* game */
     .wd-game { margin-top: 20px; }
@@ -113,7 +122,7 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=9" />
-  <script src="sidebar.js?v=12"></script>
+  <script src="sidebar.js?v=14"></script>
   <script src="kbd.js"></script>
 </head>
 <body>
@@ -144,6 +153,11 @@
       </ol>
       <button class="wd-btn wd-start" id="wd-go" type="button">Start <span aria-hidden="true">→</span></button>
       <p class="wd-prog" id="wd-prog"></p>
+      <div class="wd-lock" id="wd-lock" role="status" hidden>
+        <div class="wd-lock-k">Today’s game is done</div>
+        <div class="wd-lock-t" data-wd-count>--:--:--</div>
+        <div class="wd-lock-s">Your next game opens at <span data-wd-at></span>.</div>
+      </div>
     </section>
 
     <!-- 2. Game -->
@@ -174,6 +188,7 @@
 
 <script src="wordbank.js?v=1"></script>
 <script src="auth.js"></script>
+<script src="plan.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -195,10 +210,28 @@
       `<button type="button" class="wd-opt${n === choice ? ' on' : ''}" role="radio" aria-checked="${n === choice}" data-n="${n}">${n === 20 ? '<span class="rec">Recommended</span>' : ''}${n}<small>words · ${n * 3} questions</small></button>`).join('');
     $('wd-prog').textContent = !BANK.length ? 'Couldn’t load the word list. Reload the page to try again.'
       : mastered ? `You’ve mastered ${mastered} of ${BANK.length} words. New words come first.` : `${BANK.length} common SAT words to learn.`;
-    $('wd-go').disabled = !BANK.length;
+    paintLock();
   }
   $('wd-opts').addEventListener('click', e => { const b = e.target.closest('.wd-opt'); if (!b) return; choice = +b.dataset.n; paintSetup(); });
   $('wd-go').addEventListener('click', () => startGame(pickWords(choice)));
+
+  // ── Free plan: one game a day (plan.js). A new game opens at 7:00 local time. ──
+  const nextAt = () => (window.Plan ? Plan.gameNextAt() : null);
+  function paintLock() {
+    const at = nextAt();
+    $('wd-lock').hidden = !at;
+    $('wd-go').disabled = !!at || !BANK.length;
+    const acts = $('wd-again-acts'), note = $('wd-again-lock');
+    if (acts) acts.hidden = !!at;
+    if (note) note.hidden = !at;
+    if (!at) return;
+    const left = Math.max(0, Math.ceil((at - Date.now()) / 1000));
+    const hms = [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60].map(n => String(n).padStart(2, '0')).join(':');
+    const when = at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    document.querySelectorAll('[data-wd-count]').forEach(el => { el.textContent = hms; });
+    document.querySelectorAll('[data-wd-at]').forEach(el => { el.textContent = when; });
+  }
+  setInterval(paintLock, 1000);
 
   // New words first (in bank order, most common first), then the ones you missed most, then mastered ones.
   function pickWords(n) {
@@ -228,6 +261,11 @@
   let G = null, raf = 0, last = 0;
   function startGame(words) {
     if (!words.length) return;
+    if (nextAt()) { // today's game is used: back to the setup, which shows when the next one opens
+      $('wd-game').classList.add('wd-hidden'); $('wd-res').classList.add('wd-hidden'); $('wd-setup').classList.remove('wd-hidden');
+      paintSetup(); window.scrollTo(0, 0); return;
+    }
+    if (window.Plan) Plan.useGame();
     const qs = [];
     // Round 1 uses each word's first sentence, round 2 its second, round 3 its third.
     for (let r = 0; r < 3; r++) shuffle(words).forEach(w => { const q = w.questions[r]; if (q) qs.push({ w, q, r, retry: false }); });
@@ -489,14 +527,16 @@
       <div class="wd-again">
         <h2>Wanna play again to lock your memory?</h2>
         <p>Same ${rows.length} words, new order. A second round is what moves them into long-term memory.</p>
-        <div class="acts"><button type="button" class="wd-btn" id="wd-again">Play again <span aria-hidden="true">→</span></button>
+        <div class="acts" id="wd-again-acts"><button type="button" class="wd-btn" id="wd-again">Play again <span aria-hidden="true">→</span></button>
           <button type="button" class="wd-btn ghost" id="wd-new">Learn new words</button></div>
+        <p class="wd-again-lock" id="wd-again-lock" hidden>Today’s game is done. Your next game opens in <b data-wd-count></b> (at <span data-wd-at></span>).</p>
       </div>
       <div class="wd-words">${list('Still learning', missed)}${list('Almost there', shaky)}${list('Mastered', mastered)}</div>`;
     $('wd-game').classList.add('wd-hidden'); $('wd-res').classList.remove('wd-hidden');
     const words = G.words;
     $('wd-again').onclick = () => startGame(words);
     $('wd-new').onclick = () => { $('wd-res').classList.add('wd-hidden'); $('wd-setup').classList.remove('wd-hidden'); paintSetup(); window.scrollTo(0, 0); };
+    paintLock();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (window.gtag) gtag('event', 'word_defense_end', { won, accuracy: acc, words: rows.length });
   }

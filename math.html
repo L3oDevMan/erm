@@ -462,6 +462,12 @@ const MX_ICON = {
 document.querySelectorAll('.mx-ico[data-mx-icon]').forEach(el => { el.innerHTML = MX_ICON[el.dataset.mxIcon]; el.style.display = 'inline-flex'; });
 
 window.addEventListener('load', () => {
+  // Free plan (plan.js): Practice Tests 1–5, and the first 3 sets of each drill skill.
+  const lockN = /^mathtest(\d+)$/.exec(testId);
+  if (window.Plan && ((lockN && Plan.testLocked(lockN[1])) || (DRILL_MODE && Plan.drillLocked(modId)))) {
+    Plan.showLocked(document.getElementById('loading'), DRILL_MODE ? 'index.html#drills' : 'index.html#math');
+    return;
+  }
   if (typeof MATH_MODULES === 'undefined') {
     document.getElementById('load-lbl').textContent = 'Error: math_modules.js is missing.';
     return;
@@ -1019,6 +1025,7 @@ Exam.initDivider(document.getElementById('divider'), document.getElementById('fr
 document.getElementById('divider').setAttribute('aria-label', 'Resize the directions and question panes');
 </script>
 <script src="auth.js"></script>
+<script src="plan.js?v=2"></script>
 <script src="report.js"></script>
 <script src="kbd.js"></script>
 </body>
