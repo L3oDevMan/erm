@@ -162,7 +162,9 @@ function writeManifest(have) {
   let old = {};
   try { old = JSON.parse(fs.readFileSync(path.join(AUDIO, 'clips.js'), 'utf8').match(/LABI_CLIPS = (\{.*\});/)[1]); } catch (e) { /* first run */ }
   const stamp = Math.floor(Date.now() / 1000).toString(36);
+  // languages not in this run keep their clips as they are
   const have = {};
+  Object.keys(old).forEach(lang => { if (!LANGS.includes(lang)) have[lang] = old[lang]; });
   let made = 0, kept = 0, removed = 0, failed = 0;
   for (const lang of LANGS) {
     const dir = path.join(AUDIO, lang);
@@ -176,7 +178,7 @@ function writeManifest(have) {
         fs.writeFileSync(file, await tts(spokenText(l), lang));
         have[lang][l.id] = stamp; made++;
         console.log('made ' + lang + '/' + l.id + '  ' + l.where);
-      } catch (e) { failed++; console.error('FAILED ' + lang + '/' + l.id + '  ' + l.where + '\n  ' + e.message); if (/40[123]/.test(e.message)) break; }
+      } catch (e) { failed++; if (fs.existsSync(file) && old[lang] && old[lang][l.id]) have[lang][l.id] = old[lang][l.id]; console.error('FAILED ' + lang + '/' + l.id + '  ' + l.where + '\n  ' + e.message); if (/40[123]/.test(e.message)) break; }
     }
     for (const f of fs.readdirSync(dir)) {
       if (f.endsWith('.mp3') && !want.has(f.slice(0, -4))) { fs.unlinkSync(path.join(dir, f)); removed++; }
