@@ -8,7 +8,10 @@
   var cur = location.pathname.split('/').pop();
   var el = document.querySelector('aside.sidebar');
   var built = !el;
-  if (built) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'home.css?v=8'; document.head.appendChild(l); }
+  // The menu's styles are in home.css, which these pages don't link themselves. A stylesheet added by a
+  // script doesn't hold up drawing, so ask the browser to wait for it (blocking="render"; this file runs in <head>).
+  var css = null;
+  if (built) { css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'home.css?v=8'; css.setAttribute('blocking', 'render'); document.head.appendChild(css); }
   var I = {
     home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     math:'<path d="M5 12h14M12 5v14"/>', eng:'<path d="M4 5h16M4 12h10M4 19h16"/>',
@@ -53,6 +56,12 @@
       // Premium isn't on sale yet: plan.js adds its link (and Admin) for the admin only.
       a('settings.html', 'set', 'Settings', 'settings.html') +
       '</nav><div class="sb-foot">Not affiliated with College Board</div>';
+    // Until home.css arrives the menu has no styles: its icons would be drawn page-wide and solid black
+    // (the Home icon's roof flashed as a black triangle). Browsers that draw without waiting keep it hidden until then.
+    el.hidden = true;
+    var reveal = function () { el.hidden = false; };
+    css.addEventListener('load', reveal);
+    css.addEventListener('error', reveal); // no styles at all: a plain menu is still better than none
   }
 
   // ── Wiring ────────────────────────────────────────────────────
