@@ -639,7 +639,7 @@
   function langGate() {
     var g = h('<div class="fd-gate" role="dialog" aria-modal="true" aria-labelledby="fd-gate-title"><div class="fd-gate-box">' +
       '<img class="fd-gate-mark" src="brand/satlab-icon.svg" alt="" width="44" height="44" onerror="this.remove()" />' +
-      '<h2 id="fd-gate-title">SATLAB Foundation</h2>' +
+      '<h2 id="fd-gate-title">SATLab Foundation</h2>' +
       '<p>Choose your language · Chọn ngôn ngữ</p>' +
       '<div class="fd-gate-btns"><button type="button" data-lang="en">English</button><button type="button" data-lang="vi">Tiếng Việt</button></div>' +
       '<p class="fd-gate-note">You can switch any time · Bạn có thể đổi bất cứ lúc nào</p></div></div>');
@@ -669,8 +669,8 @@
     var finished = days.filter(function (d) { return state.days[d.n]; }).length, nxt = nextDayToDo();
     var fresh = !finished && !state.trial && !!window.FOUNDATION_TOUR;
     var TL = function (k) { return window.FOUNDATION_TOUR ? T(window.FOUNDATION_TOUR.labels[k]) : k; };
-    var page = h('<div class="page fd-page">' + header('<span class="crumb" onclick="window.location.href=\'index.html\'">' + esc(U('home')) + '</span><span class="sep">/</span><span class="cur">SATLAB Foundation</span>') +
-      '<div class="hero fd-hero"><span class="fd-eyebrow">' + esc(U('eyebrow')) + '</span><h1 class="hero-title">SATLAB Foundation</h1>' +
+    var page = h('<div class="page fd-page">' + header('<span class="crumb" onclick="window.location.href=\'index.html\'">' + esc(U('home')) + '</span><span class="sep">/</span><span class="cur">SATLab Foundation</span>') +
+      '<div class="hero fd-hero"><span class="fd-eyebrow">' + esc(U('eyebrow')) + '</span><h1 class="hero-title">SATLab Foundation</h1>' +
       '<p class="hero-sub">' + (fresh || window.FOUNDATION_TOUR ? esc(TL('heroSub')) : T(I.tagline)) + '</p>' +
       (fresh
         ? '<div class="fd-hero-row"><a class="btn-primary fd-cta" href="#tour">' + esc(TL('startHere')) + ' →</a><a class="btn-secondary fd-cta" href="#day-1">' + esc(TL('skipToDay1')) + '</a></div>'
@@ -737,7 +737,7 @@
     current.day = d;
     if (window.FoundationTour) window.FoundationTour.stop();
     var k = days.indexOf(d), prev = days[k - 1], next = days[k + 1];
-    var page = h('<div class="page fd-page">' + header('<span class="crumb" onclick="window.location.href=\'index.html\'">' + esc(U('home')) + '</span><span class="sep">/</span><a class="crumb" href="#">SATLAB Foundation</a><span class="sep">/</span><span class="cur">' + esc(fmt(U('dayN'), { n: d.n })) + '</span>') +
+    var page = h('<div class="page fd-page">' + header('<span class="crumb" onclick="window.location.href=\'index.html\'">' + esc(U('home')) + '</span><span class="sep">/</span><a class="crumb" href="#">SATLab Foundation</a><span class="sep">/</span><span class="cur">' + esc(fmt(U('dayN'), { n: d.n })) + '</span>') +
       '<div class="hero fd-hero fd-dayhero"><span class="fd-eyebrow">' + esc(fmt(U('dayNofM'), { n: d.n, m: days.length })) + ' · ' + esc(fmt(U('minutes'), { m: d.minutes })) + '</span>' +
       '<h1 class="hero-title">' + T(d.title) + '</h1><p class="hero-sub">' + T(d.summary) + '</p>' +
       '<nav class="fd-partnav">' + d.parts.map(function (p) { return '<a href="#day-' + d.n + '/' + p.key + '" data-part="' + p.key + '">' + T(p.title) + '</a>'; }).join('') + '</nav>' +
@@ -775,7 +775,7 @@
   function route() {
     document.documentElement.lang = lang === 'vi' ? 'vi' : 'en';
     var m = /^#day-(\d+)/.exec(location.hash);
-    document.title = (m ? fmt(U('dayN'), { n: m[1] }) + ' — ' : '') + 'SATLAB Foundation — SATLab';
+    document.title = (m ? fmt(U('dayN'), { n: m[1] }) + ' — ' : '') + 'SATLab Foundation — SATLab';
     if (m) renderDay(+m[1]); else renderHome();
   }
 

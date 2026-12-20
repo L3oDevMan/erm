@@ -11,7 +11,7 @@
   // The menu's styles are in home.css, which these pages don't link themselves. A stylesheet added by a
   // script doesn't hold up drawing, so ask the browser to wait for it (blocking="render"; this file runs in <head>).
   var css = null;
-  if (built) { css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'home.css?v=8'; css.setAttribute('blocking', 'render'); document.head.appendChild(css); }
+  if (built) { css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'home.css?v=9'; css.setAttribute('blocking', 'render'); document.head.appendChild(css); }
   var I = {
     home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     math:'<path d="M5 12h14M12 5v14"/>', eng:'<path d="M4 5h16M4 12h10M4 19h16"/>',
@@ -43,12 +43,14 @@
     el.innerHTML =
       '<a class="sb-brand" href="index.html"><img class="wm" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="95" height="30"></a><nav class="sb-nav">' +
       a('index.html', 'home', 'Home') +
+      // The beginner course sits in plain sight, not inside a group.
+      a('foundation.html', 'found', 'SATLab Foundation', 'foundation.html') +
       group('tests', 'full', 'Tests',
         a('index.html#adaptive', null, 'Adaptive Test') + a('index.html#fulltests', null, 'Full Test') +
         a('index.html#math', null, 'Math') + a('index.html#english', null, 'Reading &amp; Writing')) +
       // Recycles is hidden for now (copyright).
       group('practice', 'drill', 'Practice',
-        a('foundation.html', null, 'SATLab Foundation', 'foundation.html') + a('index.html#drills', null, 'Topical Drills') +
+        a('index.html#drills', null, 'Topical Drills') +
         a('index.html#recall', null, 'Active Recall') + a('index.html#hard', null, 'Hard Question Bank') + a('index.html#dojo', null, 'Desmos Dojo')) +
       a('games.html', 'game', 'SAT Games', 'games.html') +
       group('you', 'weak', 'Your progress',
