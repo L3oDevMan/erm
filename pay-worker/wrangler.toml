@@ -1,0 +1,22 @@
+# satlab-pay: SATLab's payment Worker. Deploy from this folder with:  npx wrangler deploy
+# Nothing secret belongs in this file. Secrets and settings are set on the Worker itself (see README.md).
+name = "satlab-pay"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+# Lets this Worker call the account Worker by its workers.dev address when no AUTH service binding is set.
+compatibility_flags = ["global_fetch_strictly_public"]
+# Keep the settings made in the Cloudflare dashboard (STORE_OPEN, PLANS_ON_SALE, prices) when deploying again.
+keep_vars = true
+
+# The database. Make it once with:  npx wrangler d1 create satlab-pay
+# then put the id that command prints in place of the zeros. The tables are made by the Worker itself.
+[[d1_databases]]
+binding = "DB"
+database_name = "satlab-pay"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Optional, and the dependable way to reach the account Worker when both are on one Cloudflare account:
+# take the two lines out of their comment and put the account Worker's name in.
+# [[services]]
+# binding = "AUTH"
+# service = "NAME-OF-THE-ACCOUNT-WORKER"

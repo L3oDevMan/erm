@@ -132,7 +132,7 @@
       if (mode === 'login') await authLogin(email, password);
       else await authSignup(email, password);
       showMsg("You're in! Redirecting…", 'success');
-      setTimeout(() => { window.location.href = 'index.html'; }, 700);
+      setTimeout(() => { window.location.href = afterLogin(); }, 700);
     } catch (err) {
       showMsg(err.message || 'Something went wrong.', 'error');
       btn.disabled = false;
@@ -140,11 +140,18 @@
     }
   }
 
-  // If already logged in, just bounce back home
+  // Where to go once logged in: the page that sent you here (login.html?next=premium.html), else home.
+  // Only a page of this site by its file name, so a link can't send anyone elsewhere.
+  function afterLogin() {
+    const next = new URLSearchParams(location.search).get('next') || '';
+    return /^[a-z0-9-]+\.html$/.test(next) ? next : 'index.html';
+  }
+
+  // If already logged in, just bounce back
   (async () => {
     if (authIsLoggedIn()) {
       const email = await authVerifySession();
-      if (email) window.location.href = 'index.html';
+      if (email) window.location.href = afterLogin();
     }
   })();
 </script>

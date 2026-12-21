@@ -11,13 +11,13 @@
     gtag('js', new Date());
     gtag('config', 'G-TMX8HFTQVZ');
   </script>
-  <!-- Premium isn't on sale yet: only the admin sees this page; everyone else is sent home (plan.js check below). -->
+  <!-- The buy page. Until the payment Worker says the store is open, only the admin sees it; everyone else is sent home (check below). -->
   <style>html.pl-wait body { visibility: hidden; }</style>
   <script>document.documentElement.classList.add('pl-wait');</script>
   <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Premium — SATLab</title>
-  <meta name="description" content="SATLab Học và SATLab Học + AI Pro: các gói học SAT trả một lần cho 6 tháng." />
+  <meta name="description" content="SATLab Premium: gói học SAT trả một lần cho 6 tháng, thanh toán bằng chuyển khoản." />
   <link rel="icon" type="image/svg+xml" href="brand/satlab-icon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png" />
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
@@ -88,6 +88,65 @@
     .pr-box p { margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
     .pr-box .pr-cta { margin-top: 20px; }
 
+
+    /* What opens the moment the payment lands, and what is still being built */
+    .pr-today { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--ok-soft); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .pr-today b { color: var(--ok); }
+    .pr-soon { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--band); color: var(--muted); font: 600 11.5px/1.7 var(--font-ui); white-space: nowrap; vertical-align: 1px; }
+    .pr-mine { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); font-size: 14.5px; font-weight: 600; }
+    .pr-adm { margin-top: 18px; padding: 12px 16px; border-radius: 12px; border: 1px dashed var(--line-strong); font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+    .pr-adm a { color: var(--accent); }
+    .pr-cta.is-soon { border-style: dashed; color: var(--muted); border-color: var(--line-strong); background: transparent; }
+    .pr-card.is-pro .pr-cta.is-soon { background: transparent; color: var(--muted); border-color: var(--line-strong); }
+    .pr-cta:disabled { cursor: default; opacity: .7; }
+
+    /* The payment box */
+    .pay-box { position: relative; max-width: 700px; max-height: calc(100vh - 32px); overflow: auto; }
+    .pay-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+    .pay-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+    .pay-box h3 { padding-right: 44px; }
+    .pay-grid { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 22px; margin-top: 18px; align-items: start; }
+    .pay-qr-wrap { display: grid; gap: 8px; justify-items: center; }
+    .pay-qr { width: 216px; height: 216px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: #fff; object-fit: contain; }
+    .pay-qr-note { font-size: 12.5px; color: var(--faint); text-align: center; }
+    .pay-rows { display: grid; }
+    .pay-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .pay-row:last-child { border-bottom: 0; }
+    .pay-row dt { font-size: 12.5px; color: var(--muted); }
+    .pay-row dd { margin-top: 2px; font: 600 15.5px/1.3 var(--font-ui); color: var(--ink); word-break: break-word; }
+    .pay-row.is-key dd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; letter-spacing: .05em; color: var(--accent-ink, var(--accent)); }
+    .pay-copy { flex: none; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink-2); font: 600 12.5px/1 var(--font-ui); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+    .pay-copy:hover { background: var(--band); }
+    .pay-copy.is-done { border-color: var(--ok); color: var(--ok); }
+    .pay-warn { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: var(--warm-soft); color: var(--warm); font-size: 13.5px; line-height: 1.5; }
+    .pay-wait { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--band); font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+    .pay-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .pay-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .pay-acts .pr-cta { margin-top: 0; flex: 1 1 200px; text-decoration: none; }
+    .pay-done { display: grid; justify-items: center; text-align: center; gap: 4px; padding: 10px 0 4px; }
+    .pay-mark { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--ok-soft); color: var(--ok); }
+    .pay-mark svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 0; }
+    .pay-done h4 { margin-top: 10px; font: 600 22px/1.25 var(--font-serif); color: var(--ink); }
+    .pay-spin { width: 28px; height: 28px; margin: 22px auto 6px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); }
+    [data-step] { display: none; }
+    [data-step].on { display: block; }
+    @media (prefers-reduced-motion: no-preference) {
+      .pay-dot { animation: pay-pulse 1.4s ease-in-out infinite; }
+      .pay-spin { animation: pay-turn .8s linear infinite; }
+      [data-step="paid"].on .pay-mark { animation: pay-pop .45s cubic-bezier(.16, 1, .3, 1); }
+      [data-step="paid"].on .pay-mark svg { animation: pay-draw .5s .15s ease-out backwards; }
+      [data-step].on { animation: pay-step .28s cubic-bezier(.16, 1, .3, 1); }
+    }
+    @keyframes pay-pulse { 0%, 100% { opacity: .35; scale: .8; } 50% { opacity: 1; scale: 1; } }
+    @keyframes pay-turn { to { rotate: 360deg; } }
+    @keyframes pay-pop { from { scale: .6; opacity: 0; } }
+    @keyframes pay-draw { from { stroke-dashoffset: 30; } }
+    @keyframes pay-step { from { opacity: 0; translate: 0 6px; } }
+    @media (max-width: 640px) {
+      .pay-grid { grid-template-columns: 1fr; }
+      .pay-box { padding: 22px 18px; }
+    }
+
     @media (max-width: 860px) {
       .pr-grid { grid-template-columns: 1fr; gap: 28px; }
       .pr-wrap { padding: 2.5rem 1rem 3rem; }
@@ -99,7 +158,7 @@
   <link rel="stylesheet" href="theme.css?v=9" />
   <link rel="stylesheet" href="motion.css?v=1" />
   <script src="motion.js?v=1" defer></script>
-  <script src="sidebar.js?v=15"></script>
+  <script src="sidebar.js?v=16"></script>
   <script src="kbd.js"></script>
 </head>
 <body>
@@ -118,10 +177,12 @@
     <h1 class="pr-title">Chọn gói học của bạn</h1>
     <p class="pr-sub">Trả một lần cho 6 tháng. Toàn bộ bản miễn phí vẫn giữ nguyên, gói nào cũng mở thêm công cụ để học nhanh hơn.</p>
     <div class="pr-code">Ưu đãi sớm −30% với mã <b>EARLYBIRD30</b></div>
+    <div><div class="pr-mine" id="pr-mine" hidden></div></div>
+    <div class="pr-adm" id="pr-adm" hidden></div>
 
     <div class="pr-grid">
       <!-- Card 1 -->
-      <section class="pr-card" aria-labelledby="p1">
+      <section class="pr-card" aria-labelledby="p1" data-plan-id="premium" data-amount="294000">
         <h2 class="pr-name" id="p1">SATLAB Học</h2>
         <p class="pr-desc">Từ vựng nền tảng, luyện Desmos và ôn lại lỗi sai, có chấm ngay</p>
         <div class="pr-price">
@@ -132,18 +193,19 @@
         <ul class="pr-list">
           <li><b>SAT Foundations:</b> lộ trình học cho người mới bắt đầu</li>
           <li><b>Word Defense:</b> game tower defense học từ, tự chọn số từ muốn học (gợi ý 20 từ), có “Chơi lại để khóa trí nhớ?”</li>
-          <li><b>Redo Lab:</b> câu bạn từng sai tự quay lại sau 1, 3 và 7 ngày</li>
+          <li><b>Redo Lab:</b> câu bạn từng sai tự quay lại sau 1, 3 và 7 ngày <span class="pr-soon">Sắp có</span></li>
           <li><b>Desmos Dojo:</b> tuyển tập câu Math giải nhanh nhất bằng Desmos hoặc Casio, nêu trước Method (ví dụ “Regression bằng Desmos”) rồi mới chữa</li>
-          <li><b>Daily 5:</b> năm câu mỗi ngày từ điểm yếu của bạn, có chuỗi ngày liên tiếp</li>
+          <li><b>Daily 5:</b> năm câu mỗi ngày từ điểm yếu của bạn, có chuỗi ngày liên tiếp <span class="pr-soon">Sắp có</span></li>
         </ul>
+        <div class="pr-today"><b>Mở ngay khi thanh toán xong:</b> mọi Practice Test từ đề 6 trở đi, mọi bộ Topical Drill từ bộ 4 trở đi, và chơi Word Defense không giới hạn mỗi ngày.</div>
         <div class="pr-keep">Giữ toàn bộ bản miễn phí: Full Test, Adaptive Test, Topical Drills, Active Recall, Hard Question Bank, Weakness Profile</div>
         <div class="pr-keep is-no">Không gồm: AI cá nhân hóa, AI gợi ý và các công cụ phân tích Pro.</div>
         <button class="pr-cta" type="button" data-plan="SATLAB Học">Chọn gói này <span aria-hidden="true">→</span></button>
-        <p class="pr-fine">Trả một lần, tự gia hạn. Mở ngay các tính năng đã chọn.</p>
+        <p class="pr-fine">Trả một lần bằng chuyển khoản cho 6 tháng. Không tự gia hạn, không tự trừ tiền.</p>
       </section>
 
       <!-- Card 2 -->
-      <section class="pr-card is-pro" aria-labelledby="p2">
+      <section class="pr-card is-pro" aria-labelledby="p2" data-plan-id="pro" data-amount="630000">
         <span class="pr-flag">Học + luyện thi</span>
         <h2 class="pr-name" id="p2">SATLAB Học + AI Pro</h2>
         <p class="pr-desc">Mọi thứ trong gói Học, kèm gia sư AI và kế hoạch học cá nhân</p>
@@ -154,15 +216,15 @@
         </div>
         <ul class="pr-list">
           <li><b>Mọi thứ trong gói Học</b></li>
-          <li><b>Bộ công cụ AI Pro, trọn 6 tháng</b> (+336.000đ, mua riêng 450.000đ)</li>
+          <li><b>Bộ công cụ AI Pro, trọn 6 tháng</b> (+336.000đ, mua riêng 450.000đ) <span class="pr-soon">Sắp có</span></li>
           <li class="is-sub"><b>AI Study Plan:</b> lịch học từng ngày dựa trên Weakness Profile và đồng hồ đếm ngược đến ngày thi, tự điều chỉnh khi bạn bỏ lỡ một ngày</li>
           <li class="is-sub"><b>AI Hint kiểu Socratic:</b> liên tục gợi ý và đặt câu hỏi dẫn dắt, không đưa đáp án ngay (150 lượt/tháng)</li>
           <li class="is-sub"><b>AI giảng topic:</b> giải thích lại khái niệm bạn còn yếu như một gia sư riêng</li>
-          <li><b>Bộ phân tích Pro:</b> Mistake Budget, Pace Coach, Confidence Check</li>
+          <li><b>Bộ phân tích Pro:</b> Mistake Budget, Pace Coach, Confidence Check <span class="pr-soon">Sắp có</span></li>
         </ul>
         <div class="pr-save">Rẻ hơn 114.000đ so với mua riêng bộ AI Pro</div>
         <button class="pr-cta" type="button" data-plan="SATLAB Học + AI Pro">Chọn gói này <span aria-hidden="true">→</span></button>
-        <p class="pr-fine">Trả một lần, tự gia hạn. Mở ngay các tính năng đã chọn.</p>
+        <p class="pr-fine">Trả một lần bằng chuyển khoản cho 6 tháng. Không tự gia hạn, không tự trừ tiền.</p>
       </section>
     </div>
   </main>
@@ -170,46 +232,236 @@
   <footer class="site-footer"><div class="footer-copy"><img class="wm on-light" src="brand/satlab-wordmark.svg" alt="SATLab" width="54" height="17" /><img class="wm on-dark" src="brand/satlab-wordmark-white.svg" alt="SATLab" width="54" height="17" /><span>2025–2026</span></div><div class="footer-note">Not affiliated with College Board</div></footer>
 </div>
 
-<!-- Payments aren't set up yet: the buttons say so instead of leading nowhere. -->
+<!-- A plan that isn't on sale yet: its button says so instead of leading nowhere. -->
 <div class="pr-ov" id="pr-ov" role="dialog" aria-modal="true" aria-labelledby="pr-ov-t">
   <div class="pr-box">
     <h3 id="pr-ov-t">Sắp mở bán</h3>
-    <p id="pr-ov-p">Thanh toán cho gói này đang được hoàn thiện. Trong lúc chờ, bạn vẫn dùng được toàn bộ bản miễn phí.</p>
+    <p id="pr-ov-p">Gói này chưa mở bán. Trong lúc chờ, bạn vẫn dùng được toàn bộ bản miễn phí.</p>
     <button class="pr-cta" type="button" id="pr-ov-ok">Đã hiểu</button>
   </div>
 </div>
 
+<!-- The payment box: bank transfer with a QR code. The plan opens when SePay tells the payment Worker the money arrived. -->
+<div class="pr-ov" id="pay-ov" role="dialog" aria-modal="true" aria-labelledby="pay-t">
+  <div class="pr-box pay-box">
+    <button class="pay-x" type="button" id="pay-x" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3 id="pay-t">Thanh toán</h3>
+
+    <div data-step="login">
+      <p>Đăng nhập để gói được gắn với tài khoản của bạn và dùng được trên mọi thiết bị.</p>
+      <div class="pay-acts"><a class="pr-cta" href="login.html?next=premium.html">Đăng nhập hoặc tạo tài khoản <span aria-hidden="true">→</span></a></div>
+    </div>
+
+    <div data-step="loading" role="status">
+      <div class="pay-spin" aria-hidden="true"></div>
+      <p style="text-align:center">Đang tạo đơn…</p>
+    </div>
+
+    <div data-step="pay">
+      <p>Quét mã bằng app ngân hàng, hoặc chuyển khoản theo thông tin bên dưới. Gói tự mở sau khi tiền về, thường trong vòng một phút.</p>
+      <div class="pay-grid">
+        <div class="pay-qr-wrap">
+          <img class="pay-qr" id="pay-qr" alt="Mã QR chuyển khoản" width="216" height="216" />
+          <div class="pay-qr-note" id="pay-qr-note">Mã QR đã có sẵn số tiền và nội dung</div>
+        </div>
+        <dl class="pay-rows">
+          <div class="pay-row"><div><dt>Ngân hàng</dt><dd id="pay-bank"></dd></div></div>
+          <div class="pay-row"><div><dt>Số tài khoản</dt><dd id="pay-acc"></dd></div><button class="pay-copy" type="button" data-copy="pay-acc">Sao chép</button></div>
+          <div class="pay-row" id="pay-holder-row"><div><dt>Chủ tài khoản</dt><dd id="pay-holder"></dd></div></div>
+          <div class="pay-row"><div><dt>Số tiền</dt><dd id="pay-amount"></dd></div><button class="pay-copy" type="button" data-copy="pay-amount">Sao chép</button></div>
+          <div class="pay-row is-key"><div><dt>Nội dung chuyển khoản</dt><dd id="pay-code"></dd></div><button class="pay-copy" type="button" data-copy="pay-code">Sao chép</button></div>
+        </dl>
+      </div>
+      <div class="pay-warn">Giữ nguyên nội dung chuyển khoản. Thiếu mã này thì hệ thống không biết khoản tiền là của bạn.</div>
+      <div class="pay-wait" role="status" aria-live="polite"><span class="pay-dot" aria-hidden="true"></span><span id="pay-status">Đang chờ thanh toán…</span></div>
+      <div class="pay-acts"><button class="pr-cta" type="button" id="pay-check">Tôi đã chuyển khoản</button></div>
+    </div>
+
+    <div data-step="paid">
+      <div class="pay-done" role="status">
+        <div class="pay-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h4>Đã nhận thanh toán</h4>
+        <p id="pay-paid-p"></p>
+      </div>
+      <div class="pay-acts"><a class="pr-cta" href="index.html">Bắt đầu học <span aria-hidden="true">→</span></a></div>
+    </div>
+
+    <div data-step="error">
+      <p id="pay-err" role="alert"></p>
+      <div class="pay-acts"><button class="pr-cta" type="button" id="pay-retry">Thử lại</button></div>
+    </div>
+  </div>
+</div>
+
 <script src="auth.js"></script>
-<script src="plan.js?v=2"></script>
+<script src="plan.js?v=3"></script>
 <script>
-  Plan.isAdminCached().then(function (ok) {
-    if (ok) document.documentElement.classList.remove('pl-wait'); else location.replace('index.html');
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.pr-card[data-plan-id]'));
+  var store = { ready: false, plans: [] };
+  var money = function (n) { return Number(n).toLocaleString('vi-VN') + 'đ'; };
+  var day = function (d) { return new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+  var ARROW = ' <span aria-hidden="true">→</span>';
+  function offer(id) { for (var i = 0; i < store.plans.length; i++) if (store.plans[i].id === id) return store.plans[i]; return null; }
+
+  // ── Who may see the page ───────────────────────────────────────
+  // A remembered "open" shows the page at once and a fresh answer follows; a remembered "closed" is asked again
+  // first, so the page appears the moment the store opens.
+  var known = Plan.config().then(function (c) { return c.ready ? c : Plan.config(true); });
+  Promise.all([Plan.isAdminCached(), known]).then(function (r) {
+    var admin = r[0];
+    store = r[1] || store;
+    if (!admin && !store.ready) { location.replace('index.html'); return; }
+    document.documentElement.classList.remove('pl-wait');
+    paint(admin);
+    Promise.all([Plan.config(true), Plan.refresh(true)]).then(function (x) { store = x[0] || store; paint(admin); });
   });
-  // The plan this account is on (plan.js; today only the admin's test plan): its card says so instead of offering it.
-  (function () {
-    if (!window.Plan || Plan.get() === 'free') return;
-    var p = Plan.get(), ctas = document.querySelectorAll('.pr-card .pr-cta');
-    function mark(btn, text) {
-      btn.disabled = true; btn.style.cursor = 'default'; btn.style.opacity = '.7';
-      btn.textContent = text; btn.classList.add('is-current');
-    }
-    if (p === 'premium') mark(ctas[0], 'Gói hiện tại của bạn');
-    if (p === 'pro') { mark(ctas[1], 'Gói hiện tại của bạn'); mark(ctas[0], 'Đã có trong gói của bạn'); }
-  })();
-  (function () {
-    var ov = document.getElementById('pr-ov');
-    function close() { ov.classList.remove('open'); }
-    document.querySelectorAll('.pr-card .pr-cta').forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.getElementById('pr-ov-t').textContent = b.dataset.plan + ': sắp mở bán';
-        ov.classList.add('open'); document.getElementById('pr-ov-ok').focus();
-        if (window.gtag) gtag('event', 'select_plan', { plan: b.dataset.plan });
-      });
+
+  // ── The cards: price from the payment Worker, and each button's job ─────────
+  function paint(admin) {
+    var plan = Plan.get(), until = Plan.until();
+    var mine = $('pr-mine'), adm = $('pr-adm');
+    mine.hidden = plan === 'free';
+    if (plan !== 'free') mine.textContent = 'Gói của bạn: ' + Plan.info(plan).name + (until ? ', dùng đến ' + day(until) : ' (gói thử của admin)');
+    adm.hidden = !(admin && !store.ready);
+    if (!adm.hidden) adm.innerHTML = 'Chỉ admin thấy trang này: cửa hàng chưa mở. Trang <a href="admin.html">Admin</a> cho biết còn thiếu bước nào.';
+    cards.forEach(function (card) {
+      var id = card.dataset.planId, o = offer(id), btn = card.querySelector('.pr-cta');
+      var onSale = !!(store.ready && o && o.onSale);
+      // The Worker's price is the one charged: if it was changed there, show that one.
+      if (o && o.amount && String(o.amount) !== card.dataset.amount) {
+        card.dataset.amount = String(o.amount);
+        card.querySelector('.pr-once').innerHTML = '<b>' + money(o.amount) + '</b> trả một lần · ' + o.months + ' tháng';
+        card.querySelector('.pr-now b').textContent = money(Math.round(o.amount / o.months));
+        card.querySelector('.pr-was').hidden = true;
+      }
+      btn.disabled = false; btn.classList.remove('is-soon'); btn.dataset.act = 'buy';
+      if (plan === 'pro' && id === 'premium') { btn.disabled = true; btn.textContent = 'Đã có trong gói của bạn'; }
+      else if (plan === id && !until) { btn.disabled = true; btn.textContent = 'Gói hiện tại của bạn'; } // the admin's test plan
+      else if (!onSale) { btn.classList.add('is-soon'); btn.dataset.act = 'soon'; btn.textContent = 'Sắp mở bán'; }
+      else if (plan === id) btn.innerHTML = 'Gia hạn thêm ' + o.months + ' tháng' + ARROW;
+      else btn.innerHTML = 'Chọn gói này' + ARROW;
     });
-    document.getElementById('pr-ov-ok').addEventListener('click', close);
-    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-  })();
+  }
+
+  // ── Boxes ──────────────────────────────────────────────────────
+  var soonOv = $('pr-ov'), payOv = $('pay-ov'), lastFocus = null;
+  function openBox(ov, focusEl) { lastFocus = document.activeElement; ov.classList.add('open'); if (focusEl) focusEl.focus(); }
+  function closeBox(ov) {
+    if (!ov.classList.contains('open')) return;
+    ov.classList.remove('open');
+    if (ov === payOv) stopPoll();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  [soonOv, payOv].forEach(function (ov) { ov.addEventListener('click', function (e) { if (e.target === ov) closeBox(ov); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeBox(soonOv); closeBox(payOv); } });
+  $('pr-ov-ok').addEventListener('click', function () { closeBox(soonOv); });
+  $('pay-x').addEventListener('click', function () { closeBox(payOv); });
+
+  cards.forEach(function (card) {
+    var btn = card.querySelector('.pr-cta');
+    btn.addEventListener('click', function () {
+      if (window.gtag) gtag('event', 'select_plan', { plan: btn.dataset.plan });
+      if (btn.dataset.act === 'soon') { $('pr-ov-t').textContent = btn.dataset.plan + ': sắp mở bán'; openBox(soonOv, $('pr-ov-ok')); return; }
+      startPay(card.dataset.planId, btn.dataset.plan);
+    });
+  });
+
+  // ── Paying ─────────────────────────────────────────────────────
+  var order = null, wanted = null, timer = null, asked = 0, busy = false;
+  function step(name) {
+    Array.prototype.forEach.call(payOv.querySelectorAll('[data-step]'), function (el) { el.classList.toggle('on', el.dataset.step === name); });
+  }
+  function fail(text) { $('pay-err').textContent = text; step('error'); }
+
+  function startPay(id, name) {
+    wanted = { id: id, name: name };
+    $('pay-t').textContent = 'Thanh toán ' + name;
+    openBox(payOv, $('pay-x'));
+    if (!authIsLoggedIn()) { step('login'); return; }
+    step('loading');
+    Plan.ask('/api/pay/order', { auth: true, body: { plan: id } }).then(function (r) {
+      if (r.status === 401) { step('login'); return; }
+      if (!r.ok || !r.data.order) { fail(r.data.error || 'Chưa tạo được đơn. Thử lại sau ít phút.'); return; }
+      showOrder(r.data.order);
+    }).catch(function () { fail('Không kết nối được máy chủ thanh toán. Kiểm tra mạng rồi thử lại.'); });
+  }
+  $('pay-retry').addEventListener('click', function () { if (wanted) startPay(wanted.id, wanted.name); });
+
+  function showOrder(o) {
+    order = o;
+    $('pay-bank').textContent = o.bank.code;
+    $('pay-acc').textContent = o.bank.account;
+    $('pay-holder').textContent = o.bank.holder;
+    $('pay-holder-row').hidden = !o.bank.holder;
+    $('pay-amount').textContent = money(o.amount);
+    $('pay-amount').dataset.copy = String(o.amount); // copies the bare number, which is what a bank app wants
+    $('pay-code').textContent = o.code;
+    var qr = $('pay-qr');
+    qr.hidden = false; $('pay-qr-note').textContent = 'Mã QR đã có sẵn số tiền và nội dung';
+    qr.onerror = function () { qr.hidden = true; $('pay-qr-note').textContent = 'Không tải được mã QR. Hãy chuyển khoản theo thông tin bên cạnh.'; };
+    qr.src = o.qr;
+    $('pay-status').textContent = 'Đang chờ thanh toán…';
+    step('pay');
+    asked = 0; stopPoll(); schedule();
+  }
+
+  // Ask the Worker whether the money has arrived: every 4 seconds, slower after 5 minutes, until the order's hold ends.
+  function stopPoll() { if (timer) { clearTimeout(timer); timer = null; } }
+  function schedule() {
+    stopPoll();
+    if (!order || !payOv.classList.contains('open')) return;
+    if (Date.now() > Date.parse(order.expiresAt)) {
+      $('pay-status').textContent = 'Chưa thấy khoản chuyển. Nếu bạn đã chuyển, gói vẫn sẽ mở khi tiền về: bấm nút bên dưới để kiểm tra lại.';
+      return;
+    }
+    timer = setTimeout(function () { check(false); }, asked * 4000 > 300000 ? 8000 : 4000);
+  }
+  function check(byHand) {
+    if (!order || busy) return;
+    if (document.hidden && !byHand) { schedule(); return; }
+    busy = true; asked++;
+    if (byHand) $('pay-status').textContent = 'Đang kiểm tra…';
+    Plan.ask('/api/pay/order?code=' + encodeURIComponent(order.code), { auth: true }).then(function (r) {
+      busy = false;
+      if (r.status === 401) { step('login'); return; }
+      var o = r.ok && r.data.order;
+      if (o && o.status === 'paid') { paid(); return; }
+      if (o && o.received > 0) $('pay-status').textContent = 'Đã nhận ' + money(o.received) + ', còn thiếu ' + money(o.amount - o.received) + '. Chuyển thêm phần còn thiếu với cùng nội dung.';
+      else if (byHand) $('pay-status').textContent = 'Chưa thấy khoản chuyển. Ngân hàng thường báo sau vài giây đến một phút; trang này tự kiểm tra tiếp.';
+      schedule();
+    }).catch(function () {
+      busy = false;
+      if (byHand) $('pay-status').textContent = 'Chưa kiểm tra được. Kiểm tra mạng rồi thử lại.';
+      schedule();
+    });
+  }
+  $('pay-check').addEventListener('click', function () { check(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && order && payOv.classList.contains('open') && !timer) check(false); });
+
+  function paid() {
+    stopPoll();
+    var name = order.planName;
+    order = null;
+    Plan.refresh(true).then(function () {
+      var until = Plan.until();
+      $('pay-paid-p').textContent = name + (until ? ' đã mở đến ' + day(until) + '.' : ' đã mở.') + ' Cảm ơn bạn đã ủng hộ SATLab.';
+      step('paid');
+      Plan.isAdminCached().then(paint);
+    });
+  }
+
+  // Copy buttons
+  payOv.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.pay-copy') : null;
+    if (!b) return;
+    var src = $(b.dataset.copy), text = src.dataset.copy || src.textContent;
+    var done = function () { b.textContent = 'Đã chép'; b.classList.add('is-done'); setTimeout(function () { b.textContent = 'Sao chép'; b.classList.remove('is-done'); }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+    else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (err) {} t.remove(); }
+  });
+})();
 </script>
 </body>
 </html>

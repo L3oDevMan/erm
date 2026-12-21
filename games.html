@@ -54,6 +54,7 @@
     .wd-btn.ghost:hover { border-color: var(--ink); }
     .wd-start { margin-top: 24px; }
     .wd-prog { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+    .wd-lock-prem { display:inline-block; margin-top:10px; font-weight:600; font-size:14px; color:inherit; text-decoration:underline; text-underline-offset:3px; }
     /* Free plan: one game a day. The setup is covered by a grey layer with a countdown to 7:00. */
     .wd-setup { position: relative; }
     .wd-lock { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; border-radius: inherit; background: rgba(34, 37, 44, .93); color: #fff; text-align: center; }
@@ -124,7 +125,7 @@
   <link rel="stylesheet" href="theme.css?v=9" />
   <link rel="stylesheet" href="motion.css?v=1" />
   <script src="motion.js?v=1" defer></script>
-  <script src="sidebar.js?v=15"></script>
+  <script src="sidebar.js?v=16"></script>
   <script src="kbd.js"></script>
 </head>
 <body>
@@ -159,6 +160,7 @@
         <div class="wd-lock-k">Today’s game is done</div>
         <div class="wd-lock-t" data-wd-count>--:--:--</div>
         <div class="wd-lock-s">Your next game opens at <span data-wd-at></span>.</div>
+        <a class="wd-lock-prem" href="premium.html" data-premium-link hidden>Play without the wait: see Premium</a>
       </div>
     </section>
 
@@ -190,7 +192,7 @@
 
 <script src="wordbank.js?v=1"></script>
 <script src="auth.js"></script>
-<script src="plan.js?v=2"></script>
+<script src="plan.js?v=3"></script>
 <script>
 (function () {
   'use strict';
