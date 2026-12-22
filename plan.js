@@ -35,7 +35,7 @@
    locked set (it can ask the payment Worker the same question this file does). */
 (function () {
   if (window.Plan) return; // loaded twice (sidebar.js adds it too): keep the first
-  var PAY_API = 'https://satlab-pay.mrnoobyesyes.workers.dev';
+  var PAY_API = 'https://satlab-pay.satlaboratory.workers.dev';
   var OVERRIDE_KEY = 'sat-plan-override';
   var PLAN_KEY = 'sat-plan';     // { email, proUntil, proaiUntil, at }: the payment Worker's last answer
   var STORE_KEY = 'sat-store';   // { ready, plans, at }

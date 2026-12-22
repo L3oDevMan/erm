@@ -9,11 +9,11 @@ compatibility_flags = ["global_fetch_strictly_public"]
 keep_vars = true
 
 # The database. Make it once with:  npx wrangler d1 create satlab-pay
-# then put the id that command prints in place of the zeros. The tables are made by the Worker itself.
+# and put the id that command prints below (this is the id of the database made on Dec 22, 2026). The tables are made by the Worker itself.
 [[d1_databases]]
 binding = "DB"
 database_name = "satlab-pay"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "ab71f00e-1043-4834-89c2-7df13b0c006f"
 
 # Optional, and the dependable way to reach the account Worker when both are on one Cloudflare account:
 # take the two lines out of their comment and put the account Worker's name in.
