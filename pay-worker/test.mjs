@@ -69,7 +69,7 @@ const plan = async (env, token) => (await call(env, 'GET', '/api/pay/me', { toke
   const env = makeEnv({ STORE_OPEN: '' });
   const c = await call(env, 'GET', '/api/pay/config');
   ok(c.status === 200 && c.data.ready === false && c.data.plans.every(p => !p.onSale), 'closed store: config says not ready, nothing on sale');
-  ok((await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'premium' } })).status === 409, 'closed store: no orders');
+  ok((await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } })).status === 409, 'closed store: no orders');
   const env2 = makeEnv({ SEPAY_WEBHOOK_SECRET: undefined });
   ok((await call(env2, 'GET', '/api/pay/config')).data.ready === false, 'no webhook secret: store not ready even if STORE_OPEN');
   ok((await sepay(env2, { transferAmount: 294000, content: 'x' })).status === 401, 'no webhook secret: every SePay call is refused');
@@ -82,15 +82,15 @@ const env = makeEnv();
 {
   const c = await call(env, 'GET', '/api/pay/config');
   ok(c.data.ready === true, 'open store: ready');
-  ok(c.data.plans.find(p => p.id === 'premium').onSale === true && c.data.plans.find(p => p.id === 'pro').onSale === false, 'only premium on sale by default');
-  ok(c.data.plans.find(p => p.id === 'premium').amount === 294000 && c.data.plans.find(p => p.id === 'pro').amount === 630000, 'default prices');
+  ok(c.data.plans.find(p => p.id === 'pro').onSale === true && c.data.plans.find(p => p.id === 'proai').onSale === false, 'only SATLab Pro on sale by default');
+  ok(c.data.plans.find(p => p.id === 'pro').amount === 294000 && c.data.plans.find(p => p.id === 'proai').amount === 630000, 'default prices');
   ok(c.res.headers.get('Access-Control-Allow-Origin') === 'https://satlaboratory.com', 'CORS: the site may call');
   ok(!(await call(env, 'GET', '/api/pay/config', { origin: 'https://evil.test' })).res.headers.get('Access-Control-Allow-Origin'), 'CORS: other sites may not');
   ok((await call(env, 'OPTIONS', '/api/pay/order')).status === 204, 'CORS preflight');
   ok(!JSON.stringify(c.data).includes('000111222'), 'config does not show the bank account');
-  ok((await call(env, 'POST', '/api/pay/order', { body: { plan: 'premium' } })).status === 401, 'order needs login');
-  ok((await call(env, 'POST', '/api/pay/order', { token: 'tok-nope', body: { plan: 'premium' } })).status === 401, 'bad token refused');
-  ok((await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } })).status === 409, 'pro not on sale: no order');
+  ok((await call(env, 'POST', '/api/pay/order', { body: { plan: 'pro' } })).status === 401, 'order needs login');
+  ok((await call(env, 'POST', '/api/pay/order', { token: 'tok-nope', body: { plan: 'pro' } })).status === 401, 'bad token refused');
+  ok((await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'proai' } })).status === 409, 'Pro + AI not on sale: no order');
   ok((await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'gold' } })).status === 409, 'unknown plan: no order');
   ok((await plan(env, 'tok-ann')).plan === 'free', 'starts on free');
   ok((await plan(env, 'tok-ann')).email === 'ann@example.test', 'email is lower-cased');
@@ -99,7 +99,7 @@ const env = makeEnv();
 // ── Order, then payment ─────────────────────────────────────────
 let order;
 {
-  const o = await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'premium' } });
+  const o = await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } });
   order = o.data.order;
   ok(o.status === 200 && /^SL[A-HJ-NP-Z2-9]{8}$/.test(order.code), 'order code shape');
   ok(order.amount === 294000 && order.months === 6 && order.status === 'pending', 'order amount and months');
@@ -107,7 +107,7 @@ let order;
   const q = new URL(order.qr);
   ok(q.origin + q.pathname === 'https://vietqr.app/img' && q.searchParams.get('acc') === '000111222' && q.searchParams.get('bank') === 'TestBank' && q.searchParams.get('amount') === '294000' && q.searchParams.get('des') === order.code, 'QR address');
   ok(Date.parse(order.expiresAt) - clock === 30 * 60000, 'order held 30 minutes');
-  const again = await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'premium' } });
+  const again = await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } });
   ok(again.data.order.code === order.code, 'same student, same plan: same pending order');
   ok((await call(env, 'GET', '/api/pay/order?code=' + order.code, { token: 'tok-bo' })).status === 404, "someone else can't read the order");
   ok((await call(env, 'GET', '/api/pay/order?code=' + order.code, { token: 'tok-ann' })).data.order.status === 'pending', 'owner reads the order');
@@ -136,33 +136,33 @@ let order;
   const rest = await sepay(env, { id: 5001, transferAmount: 94000, content: noisy });
   ok(rest.status === 200 && JSON.stringify(rest.data) === '{"success":true}', 'answer to SePay is exactly {"success":true}');
   st = (await call(env, 'GET', '/api/pay/order?code=' + order.code, { token: 'tok-ann' })).data;
-  ok(st.order.status === 'paid' && st.order.received === 294000 && st.me.plan === 'premium', 'paid once the full amount arrived; note matched despite bank changes');
-  ok(st.me.premiumUntil === '2027-07-10T03:00:00Z', 'premium runs 6 months from payment');
+  ok(st.order.status === 'paid' && st.order.received === 294000 && st.me.plan === 'pro', 'paid once the full amount arrived; note matched despite bank changes');
+  ok(st.me.proUntil === '2027-07-10T03:00:00Z', 'Pro runs 6 months from payment');
 
   // SePay repeats the same call
   await sepay(env, { id: 5001, transferAmount: 94000, content: noisy });
   await sepay(env, { id: 5001, transferAmount: 94000, content: noisy });
-  ok((await plan(env, 'tok-ann')).premiumUntil === '2027-07-10T03:00:00Z', 'repeated call adds nothing');
+  ok((await plan(env, 'tok-ann')).proUntil === '2027-07-10T03:00:00Z', 'repeated call adds nothing');
   // A second transfer for an order already paid
   await sepay(env, { transferAmount: 294000, content: order.code });
-  ok((await plan(env, 'tok-ann')).premiumUntil === '2027-07-10T03:00:00Z', 'paying a paid order again adds no months (shows in admin for a refund)');
+  ok((await plan(env, 'tok-ann')).proUntil === '2027-07-10T03:00:00Z', 'paying a paid order again adds no months (shows in admin for a refund)');
   ok((await plan(env, 'tok-bo')).plan === 'free', "another account isn't affected");
 }
 
 // ── Renewal, late payment, code field, form body ────────────────
 {
   clock += 24 * 3600000;
-  const o2 = (await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'premium' } })).data.order;
+  const o2 = (await call(env, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } })).data.order;
   ok(o2.code !== order.code, 'a paid order is not reused');
   clock += 3 * 3600000; // long after the 30 minute hold
   await sepay(env, { transferAmount: 300000, code: o2.code, content: 'no code in the note' });
-  ok((await plan(env, 'tok-ann')).premiumUntil === '2028-01-10T03:00:00Z', 'renewal adds 6 months to the end date; late and over-paid transfers still count; SePay code field works');
+  ok((await plan(env, 'tok-ann')).proUntil === '2028-01-10T03:00:00Z', 'renewal adds 6 months to the end date; late and over-paid transfers still count; SePay code field works');
 
-  const o3 = (await call(env, 'POST', '/api/pay/order', { token: 'tok-bo', body: { plan: 'premium' } })).data.order;
+  const o3 = (await call(env, 'POST', '/api/pay/order', { token: 'tok-bo', body: { plan: 'pro' } })).data.order;
   const ts = Math.floor(clock / 1000);
   const form = new URLSearchParams({ id: '7001', transferType: 'in', transferAmount: '294000', content: o3.code }).toString();
   const r = await sepay(env, {}, { raw: form, headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-SePay-Signature': 'sha256=' + createHmac('sha256', SECRET).update(ts + '.' + form).digest('hex'), 'X-SePay-Timestamp': String(ts) } });
-  ok(r.data.success === true && (await plan(env, 'tok-bo')).plan === 'premium', 'form-encoded call works');
+  ok(r.data.success === true && (await plan(env, 'tok-bo')).plan === 'pro', 'form-encoded call works');
   clock += 200 * 24 * 3600000;
   ok((await plan(env, 'tok-bo')).plan === 'free', 'plan ends after its months');
   const ping = await sepay(env, {}, { raw: '{"hello":"test"}' });
@@ -170,20 +170,43 @@ let order;
   ok((await sepay(env, {}, { raw: 'not json' })).status === 400, 'unreadable body refused');
 }
 
+// ── Billing history ─────────────────────────────────────────────
+{
+  ok((await call(env, 'GET', '/api/pay/invoices')).status === 401, 'invoices need login');
+  const inv = (await call(env, 'GET', '/api/pay/invoices', { token: 'tok-ann' })).data;
+  ok(inv.invoices.length === 2 && inv.invoices.every(i => i.status === 'paid' && i.planName === 'SATLab Pro'), 'invoices: both of the account\'s paid orders, named SATLab Pro');
+  ok(inv.invoices[0].paidAt > inv.invoices[1].paidAt, 'invoices: newest first');
+  const [second, first] = inv.invoices;
+  ok(first.code === order.code && first.periodStart === '2027-01-10T03:00:00Z' && first.periodEnd === '2027-07-10T03:00:00Z', 'first invoice covers the first 6 months');
+  ok(second.periodStart === '2027-07-10T03:00:00Z' && second.periodEnd === '2028-01-10T03:00:00Z', 'the renewal\'s invoice covers the following 6 months');
+  ok(inv.seller === 'SATLab' && inv.email === 'ann@example.test' && inv.plan === 'pro', 'invoices carry the seller name, the account and its plan');
+  ok(!JSON.stringify(inv).includes('000111222') && !JSON.stringify(inv).includes('vietqr'), 'invoice list shows no bank account');
+  const bo = (await call(env, 'GET', '/api/pay/invoices', { token: 'tok-bo' })).data;
+  ok(bo.invoices.length === 1 && bo.invoices[0].amount === 294000, 'each account sees only its own invoices');
+  const e2 = makeEnv({ SELLER_NAME: 'Cong ty Test' });
+  const waiting = (await call(e2, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } })).data.order;
+  let list = (await call(e2, 'GET', '/api/pay/invoices', { token: 'tok-ann' })).data;
+  ok(list.invoices.length === 1 && list.invoices[0].status === 'pending' && list.invoices[0].code === waiting.code && list.seller === 'Cong ty Test', 'an order still waiting shows as pending; seller name from settings');
+  clock += 31 * 60000;
+  list = (await call(e2, 'GET', '/api/pay/invoices', { token: 'tok-ann' })).data;
+  ok(list.invoices.length === 0, 'an unpaid order drops off the list once its hold ends');
+  ok((await call(makeEnv({ DB: undefined }), 'GET', '/api/pay/invoices', { token: 'tok-ann' })).data.invoices.length === 0, 'no database yet: empty list');
+}
+
 // ── Both plans on sale, API key mode, prices from settings ──────
 {
-  const e = makeEnv({ PLANS_ON_SALE: 'premium, pro', SEPAY_WEBHOOK_SECRET: undefined, SEPAY_API_KEY: 'key-not-real', PRICE_PRO: '500000', PLAN_MONTHS: '3', PAY_CODE_PREFIX: 'satlab' });
-  const o = (await call(e, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } })).data.order;
+  const e = makeEnv({ PLANS_ON_SALE: 'pro, proai', SEPAY_WEBHOOK_SECRET: undefined, SEPAY_API_KEY: 'key-not-real', PRICE_PRO_AI: '500000', PLAN_MONTHS: '3', PAY_CODE_PREFIX: 'satlab' });
+  const o = (await call(e, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'proai' } })).data.order;
   ok(o.amount === 500000 && o.months === 3 && /^SATLAB[A-Z2-9]{8}$/.test(o.code), 'price, months and prefix come from settings');
   ok((await sepay(e, { transferAmount: 500000, content: o.code }, { headers: { Authorization: 'Apikey nope' } })).status === 401, 'wrong API key refused');
   const before = clock;
   await sepay(e, { transferAmount: 500000, content: o.code }, { headers: { Authorization: 'Apikey key-not-real' } });
   const p = await plan(e, 'tok-ann');
-  ok(p.plan === 'pro' && Date.parse(p.proUntil) > before + 85 * 24 * 3600000 && Date.parse(p.proUntil) < before + 95 * 24 * 3600000, 'API key mode: pro opened for 3 months');
-  const o2 = (await call(e, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'premium' } })).data.order;
+  ok(p.plan === 'proai' && Date.parse(p.proaiUntil) > before + 85 * 24 * 3600000 && Date.parse(p.proaiUntil) < before + 95 * 24 * 3600000, 'API key mode: Pro + AI opened for 3 months');
+  const o2 = (await call(e, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'pro' } })).data.order;
   await sepay(e, { transferAmount: 294000, content: o2.code }, { headers: { Authorization: 'Apikey key-not-real' } });
   const p2 = await plan(e, 'tok-ann');
-  ok(p2.plan === 'pro' && p2.premiumUntil && p2.proUntil, 'pro stays the plan when premium is also bought');
+  ok(p2.plan === 'proai' && p2.proUntil && p2.proaiUntil, 'Pro + AI stays the plan when Pro is also bought');
 }
 
 // ── Admin ───────────────────────────────────────────────────────
@@ -194,12 +217,12 @@ let order;
   ok(ov.store.ready === true && ov.store.webhookAuth === 'hmac' && ov.orders.length === 3 && ov.payments.length >= 6, 'overview lists orders and transfers');
   ok(ov.payments.some(p => p.order_code === null && p.content === 'tien an trua'), 'overview shows the transfer that matched no order');
   ok(!JSON.stringify(ov).includes(SECRET), 'overview never shows the secret');
-  ok((await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-ann', body: { email: 'x@y.test', plan: 'pro', months: 1 } })).status === 403, 'grant: admin only');
-  const g = await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-admin', body: { email: 'New@Student.test', plan: 'pro', months: 2 } });
-  ok(g.status === 200 && g.data.plan === 'pro' && g.data.email === 'new@student.test', 'admin can give a plan');
-  const t = await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-admin', body: { email: 'new@student.test', plan: 'pro', months: 0 } });
+  ok((await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-ann', body: { email: 'x@y.test', plan: 'proai', months: 1 } })).status === 403, 'grant: admin only');
+  const g = await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-admin', body: { email: 'New@Student.test', plan: 'proai', months: 2 } });
+  ok(g.status === 200 && g.data.plan === 'proai' && g.data.email === 'new@student.test', 'admin can give a plan');
+  const t = await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-admin', body: { email: 'new@student.test', plan: 'proai', months: 0 } });
   ok(t.data.plan === 'free', 'admin can take a plan away');
-  ok((await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-admin', body: { email: 'nope', plan: 'pro', months: 2 } })).status === 400, 'grant checks its input');
+  ok((await call(env, 'POST', '/api/pay/admin/grant', { token: 'tok-admin', body: { email: 'nope', plan: 'proai', months: 2 } })).status === 400, 'grant checks its input');
   const closed = (await call(makeEnv({ STORE_OPEN: 'false', SEPAY_BANK_CODE: '' }), 'GET', '/api/pay/admin/overview', { token: 'tok-admin' })).data;
   ok(closed.store.ready === false && closed.store.missing.join() === 'SEPAY_BANK_CODE', 'overview names the setting that is still empty');
 }
@@ -214,7 +237,7 @@ let order;
   for (let i = 0; i < 5; i++) await call(e, 'GET', '/api/pay/me', { token: 'tok-bo' });
   ok(authCalls === n + 1, 'login check is remembered for a minute');
   let last;
-  for (let i = 0; i < 22; i++) { e.DB.raw.exec("UPDATE orders SET status = 'paid'"); last = await call(e, 'POST', '/api/pay/order', { token: 'tok-bo', body: { plan: 'premium' } }); }
+  for (let i = 0; i < 22; i++) { e.DB.raw.exec("UPDATE orders SET status = 'paid'"); last = await call(e, 'POST', '/api/pay/order', { token: 'tok-bo', body: { plan: 'pro' } }); }
   ok(last.status === 429, 'more than 20 orders an hour is refused');
   ok((await call(e, 'GET', '/api/pay/nothing')).status === 404, 'unknown address');
   const noDb = makeEnv({ DB: undefined });

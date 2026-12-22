@@ -1,21 +1,23 @@
 # satlab-pay: the payment Worker
 
-This folder is the server side of the Premium buy page (`premium.html`). It is a Cloudflare Worker
+This folder is the server side of the SATLab Pro buy page (`premium.html`) and the billing page (`billing.html`). It is a Cloudflare Worker
 with a small D1 database. It makes orders, listens for SePay's call when a bank transfer arrives,
-and keeps which account has which plan until when. The site asks it for the plan through `plan.js`.
+and keeps which account has which plan until when, and every paid order as an invoice. The site asks it for the plan through `plan.js`.
 
 The rest of the site does not need it to keep working. Until it is deployed and switched on, the
-store is closed: students see no Premium page and locked items say "Coming soon", as before.
+store is closed: students see no SATLab Pro page and locked items say "Coming soon", as before.
 
 ## How a payment goes
 
-1. A logged-in student presses a plan on the Premium page. The Worker makes an order with a short
+1. A logged-in student presses a plan on the SATLab Pro page. The Worker makes an order with a short
    code such as `SLK7WQ2M9P` and answers with the bank account, the amount and a QR picture.
 2. The student transfers the money with that code as the transfer note.
 3. SePay sees the transfer on the linked bank account and calls this Worker. The call is believed
    only with SePay's signature. If the note holds an order code and the full amount has arrived,
    the account gets the plan for 6 months. A second payment by the same account adds 6 more.
 4. The page, which has been asking every few seconds, shows "Đã nhận thanh toán".
+5. The payment appears on the student's billing page as an invoice, with a receipt they can print
+   or save as a PDF. The receipt says it is not a VAT invoice.
 
 A transfer with a missing or wrong note opens nothing. It shows on the Admin page as "no order",
 and the admin can give the plan by hand there.
@@ -61,15 +63,16 @@ Under the Worker's Settings > Variables and Secrets:
 | `SEPAY_BANK_ACCOUNT` | Secret | the account number students pay into (the virtual account number, if SePay gave the bank one) |
 | `SEPAY_BANK_CODE` | Text | the bank's short name as the QR service knows it, e.g. `Vietcombank`, `MBBank` (list: https://vietqr.app/banks.json) |
 | `SEPAY_ACCOUNT_NAME` | Text | the account holder's name, shown to the student (optional) |
-| `PLANS_ON_SALE` | Text | `premium` (the default) or `premium,pro` |
+| `PLANS_ON_SALE` | Text | `pro` for SATLab Pro alone (the default), or `pro,proai` to also sell SATLab Pro + AI |
+| `SELLER_NAME` | Text | the seller's name printed on receipts (default `SATLab`) |
 | `STORE_OPEN` | Text | `true` opens the store. Set it last. Anything else closes it. |
 
-Optional: `PRICE_PREMIUM` (default 294000), `PRICE_PRO` (630000), `PLAN_MONTHS` (6),
+Optional: `PRICE_PRO` (SATLab Pro, default 294000), `PRICE_PRO_AI` (SATLab Pro + AI, 630000), `PLAN_MONTHS` (6),
 `ORDER_HOLD_MINUTES` (30), `PAY_CODE_PREFIX` (`SL`), `SEPAY_API_KEY` (only if the webhook uses an
 API key instead of a signature), `AUTH_API` and `ALLOWED_ORIGINS` (if the site or the account
 Worker ever move).
 
-The price charged is the Worker's. If you change it here, the Premium page shows the new price.
+The price charged is the Worker's. If you change it here, the SATLab Pro page shows the new price.
 
 ### 4. The site
 
@@ -82,7 +85,7 @@ change `PAY_API` at the top of `plan.js`.
 - Open the Admin page while logged in as the admin. Under Payments it lists each setting with a
   tick or a circle, never the values.
 - In SePay, use "Gửi thử" (send test) on the webhook: it should report success.
-- With `STORE_OPEN` set to `true`, make an order on the Premium page with a student account and
+- With `STORE_OPEN` set to `true`, make an order on the SATLab Pro page with a student account and
   pay it, or use SePay's test mode to simulate the transfer with the order code as the note.
   The page should turn to "Đã nhận thanh toán" and the order should read "paid" on the Admin page.
 
@@ -91,7 +94,7 @@ change `PAY_API` at the top of `plan.js`.
     node pay-worker/test.mjs
 
 runs the Worker against an in-memory database: signatures, repeated calls, short and late
-payments, renewals, the admin tools. Node 22.13 or newer, nothing to install.
+payments, renewals, invoices, the admin tools. Node 22.13 or newer, nothing to install.
 
 ## What it does not do
 

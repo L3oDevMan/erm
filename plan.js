@@ -1,7 +1,7 @@
 /* plan.js: which SATLab plan this account is on, and what Free can open. Shared by every page.
-     Plan.get()              'free' | 'premium' (SATLAB Học) | 'pro' (SATLAB Học + AI Pro)
-     Plan.has('premium')     true on premium and pro
-     Plan.has('aipro')       true on pro only
+     Plan.get()              'free' | 'pro' (SATLab Pro) | 'proai' (SATLab Pro + AI)
+     Plan.has('pro')         true on pro and proai ('premium' is the older name for the same question)
+     Plan.has('aipro')       true on proai only
      Plan.info(plan)         { name, short } for showing a plan
      Plan.until()            Date the paid plan runs to, or null
      Plan.refresh(force)     Promise<plan>: asks the payment Worker which plan the logged-in account has
@@ -12,13 +12,13 @@
      Plan.isAdminCached()    Promise<boolean>: the same from this browser's saved login, no server call
      Plan.setTestPlan(plan)  admin only: puts this browser on a plan for testing (admin.html)
 
-   Free limits (Premium has none):
+   Free limits (SATLab Pro has none):
      Plan.testLocked(n)      practice tests: Math, Writing, Full and Adaptive tests 1–5 are open
      Plan.drillLocked(n)     Topical Drills: modules / sets 1–3 of every skill are open
      Plan.gameNextAt()       SAT Games, one game a day: null if a game can start now, else the Date it opens
                              (7:00 local time after the last game started)
      Plan.useGame()          call when a game starts
-     Plan.soonHTML()         the badge on a locked item (add class pl-locked to the item): "Premium" once the
+     Plan.soonHTML()         the badge on a locked item (add class pl-locked to the item): "Pro" once the
                              store is open, "Coming soon" before
      Plan.showLocked(el, backHref)   fills a test page's loading screen with the locked message
 
@@ -26,7 +26,7 @@
    It learns of a payment from SePay, never from the browser. This file asks it (GET /api/pay/me, with the
    login token) and remembers the answer in this browser for a few minutes, so pages don't wait on the network.
    Until the Worker is deployed and its store is switched on, Plan.storeOpen() is false and the site behaves
-   as before: Premium page and link for the admin only, "Coming soon" on locked items.
+   as before: SATLab Pro page and link for the admin only, "Coming soon" on locked items.
 
    The admin's test plan (admin.html) still works and wins over the real plan in the admin's own browser.
 
@@ -37,7 +37,7 @@
   if (window.Plan) return; // loaded twice (sidebar.js adds it too): keep the first
   var PAY_API = 'https://satlab-pay.mrnoobyesyes.workers.dev';
   var OVERRIDE_KEY = 'sat-plan-override';
-  var PLAN_KEY = 'sat-plan';     // { email, premiumUntil, proUntil, at }: the payment Worker's last answer
+  var PLAN_KEY = 'sat-plan';     // { email, proUntil, proaiUntil, at }: the payment Worker's last answer
   var STORE_KEY = 'sat-store';   // { ready, plans, at }
   var PLAN_FRESH = 5 * 60000, STORE_FRESH = 30 * 60000;
   var GAME_KEY = 'sat-game-last';
@@ -46,8 +46,8 @@
   var ADMIN_SHA256 = '2f41ff8131a14fa60c632276c0cd7b7e9411caf00e92373f04bc93dfecded19a';
   var PLANS = {
     free:    { name: 'Free',                   short: 'Free' },
-    premium: { name: 'SATLAB Học',             short: 'Premium' },
-    pro:     { name: 'SATLAB Học + AI Pro',    short: 'Premium + AI Pro' }
+    pro:   { name: 'SATLab Pro',      short: 'Pro' },
+    proai: { name: 'SATLab Pro + AI', short: 'Pro + AI' }
   };
 
   function email() {
@@ -74,9 +74,9 @@
   function paid() {
     var r = readJSON(PLAN_KEY), now = Date.now(), out = { plan: 'free', until: null };
     if (!r || !loggedIn() || !r.email || r.email !== email()) return out;
-    var prem = Date.parse(r.premiumUntil || ''), pro = Date.parse(r.proUntil || '');
-    if (prem > now) out = { plan: 'premium', until: new Date(prem) };
+    var pro = Date.parse(r.proUntil || ''), ai = Date.parse(r.proaiUntil || '');
     if (pro > now) out = { plan: 'pro', until: new Date(pro) };
+    if (ai > now) out = { plan: 'proai', until: new Date(ai) };
     return out;
   }
   function get() {
@@ -105,7 +105,7 @@
     if (d && typeof d.ready === 'boolean') { writeJSON(STORE_KEY, { ready: d.ready, plans: d.plans || [], up: true, at: Date.now() }); paintStore(); }
   }
   function savePlan(d) {
-    if (d && d.email) writeJSON(PLAN_KEY, { email: String(d.email).toLowerCase(), premiumUntil: d.premiumUntil || null, proUntil: d.proUntil || null, at: Date.now() });
+    if (d && d.email) writeJSON(PLAN_KEY, { email: String(d.email).toLowerCase(), proUntil: d.proUntil || null, proaiUntil: d.proaiUntil || null, at: Date.now() });
   }
   function storeOpen() { var s = readJSON(STORE_KEY); return !!(s && s.ready); }
   function config(force) {
@@ -134,15 +134,15 @@
   }
   function has(feature) {
     var p = get();
-    if (feature === 'premium') return p === 'premium' || p === 'pro';
-    if (feature === 'aipro') return p === 'pro';
+    if (feature === 'pro' || feature === 'premium') return p === 'pro' || p === 'proai';
+    if (feature === 'aipro') return p === 'proai';
     return false;
   }
   function info(plan) { return PLANS[plan || get()] || PLANS.free; }
 
   // ── Free limits ────────────────────────────────────────────────
-  function testLocked(n) { n = parseInt(n, 10); return !has('premium') && n > FREE_TESTS; }
-  function drillLocked(n) { n = parseInt(n, 10); return !has('premium') && n > FREE_DRILL_SETS; }
+  function testLocked(n) { n = parseInt(n, 10); return !has('pro') && n > FREE_TESTS; }
+  function drillLocked(n) { n = parseInt(n, 10); return !has('pro') && n > FREE_DRILL_SETS; }
 
   // The first 7:00 local time after `from` (a game started at 3:00 opens again at 7:00 that morning).
   function nextReset(from) {
@@ -152,7 +152,7 @@
     return r;
   }
   function gameNextAt() {
-    if (has('premium')) return null;
+    if (has('pro')) return null;
     var last = 0;
     try { last = parseInt(localStorage.getItem(GAME_KEY), 10) || 0; } catch (e) {}
     if (!last) return null;
@@ -160,20 +160,20 @@
     return at.getTime() > Date.now() ? at : null;
   }
   function useGame() {
-    if (has('premium')) return;
+    if (has('pro')) return;
     try { localStorage.setItem(GAME_KEY, String(Date.now())); } catch (e) {}
   }
 
   var LOCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  function soonHTML() { return '<span class="pl-soon">' + LOCK_ICON + (storeOpen() ? 'Premium' : 'Coming soon') + '</span>'; }
+  function soonHTML() { return '<span class="pl-soon">' + LOCK_ICON + (storeOpen() ? 'Pro' : 'Coming soon') + '</span>'; }
   function showLocked(el, backHref) {
     if (!el) return;
     var back = '<a class="pl-back" href="' + String(backHref || 'index.html').replace(/"/g, '&quot;') + '">Back</a>';
     el.classList.remove('hidden', 'gone');
     el.innerHTML = '<div class="pl-page" role="status">' + soonHTML() + (storeOpen()
-      ? '<h2>This set is part of Premium</h2>' +
-        '<p>Free includes Practice Tests 1–5 and the first 3 sets of every Topical Drill skill. Premium opens all the rest.</p>' +
-        '<div class="pl-acts"><a class="pl-back pl-go" href="premium.html">See Premium</a>' + back + '</div>'
+      ? '<h2>This set is part of SATLab Pro</h2>' +
+        '<p>Free includes Practice Tests 1–5 and the first 3 sets of every Topical Drill skill. SATLab Pro opens all the rest.</p>' +
+        '<div class="pl-acts"><a class="pl-back pl-go" href="premium.html">See SATLab Pro</a>' + back + '</div>'
       : '<h2>This set isn’t open yet</h2>' +
         '<p>For now, Practice Tests 1–5 and the first 3 sets of every Topical Drill skill are open.</p>' + back) + '</div>';
   }
@@ -195,7 +195,7 @@
     '.pl-back{margin-top:6px;padding:9px 22px;border-radius:999px;border:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600;font-size:14px}' +
     '.pl-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}' +
     '.pl-go{background:var(--accent,#0A5FE0);border-color:var(--accent,#0A5FE0);color:var(--on-accent,#fff)}' +
-    // Store open: a locked item leads to the Premium page instead of being a dead end.
+    // Store open: a locked item leads to the SATLab Pro page instead of being a dead end.
     '.pl-store-open .pl-locked{cursor:pointer!important}';
   var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
@@ -231,7 +231,7 @@
   }
   function testPlanSetAt() { var o = readOverride(); return o && o.at ? o.at : null; }
 
-  // "Premium" at the end of the sidebar: for everyone once the store is open, before that for the admin only.
+  // "SATLab Pro" at the end of the sidebar: for everyone once the store is open, before that for the admin only.
   // "Admin": for the admin only (the pages check again).
   function navLink(href, text, icon) {
     var nav = document.querySelector('.sb-nav');
@@ -243,13 +243,13 @@
     a.href = href;
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>' + text;
     var admin = nav.querySelector('.sb-link[href="admin.html"]');
-    if (admin && href !== 'admin.html') nav.insertBefore(a, admin); else nav.appendChild(a); // Premium stays above Admin
+    if (admin && href !== 'admin.html') nav.insertBefore(a, admin); else nav.appendChild(a); // SATLab Pro stays above Admin
   }
   var PREM_ICON = '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>';
   function mountAdminLinks() {
     isAdminCached().then(function (ok) {
       if (!ok) return;
-      navLink('premium.html', 'Premium', PREM_ICON);
+      navLink('premium.html', 'SATLab Pro', PREM_ICON);
       navLink('admin.html', 'Admin', '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
     });
   }
@@ -258,8 +258,10 @@
     var open = storeOpen();
     document.documentElement.classList.toggle('pl-store-open', open);
     if (!document.body) return;
-    if (open) navLink('premium.html', 'Premium', PREM_ICON);
-    Array.prototype.forEach.call(document.querySelectorAll('[data-premium-link]'), function (el) { el.hidden = !open || has('premium'); });
+    if (open) navLink('premium.html', 'SATLab Pro', PREM_ICON);
+    // [data-premium-link]: an invitation to upgrade, for people on Free. [data-billing-link]: the way to billing, for anyone who can buy or has bought.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-premium-link]'), function (el) { el.hidden = !open || has('pro'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-billing-link]'), function (el) { el.hidden = !(open || has('pro')); });
   }
   document.addEventListener('click', function (e) {
     var item = e.target && e.target.closest ? e.target.closest('.pl-locked') : null;

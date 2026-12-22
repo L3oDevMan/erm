@@ -16,18 +16,20 @@
 
    Nothing secret lives in this file. Settings are read from the Worker's own variables and secrets
    (see README.md): SEPAY_WEBHOOK_SECRET or SEPAY_API_KEY, SEPAY_BANK_ACCOUNT, SEPAY_BANK_CODE,
-   SEPAY_ACCOUNT_NAME, STORE_OPEN, PLANS_ON_SALE, PRICE_PREMIUM, PRICE_PRO, PLAN_MONTHS. */
+   SEPAY_ACCOUNT_NAME, STORE_OPEN, PLANS_ON_SALE, PRICE_PRO, PRICE_PRO_AI, PLAN_MONTHS, SELLER_NAME.
+
+   Plans: 'pro' is SATLab Pro, 'proai' is SATLab Pro + AI (which includes Pro). */
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I: easy to read and type
 const CODE_LEN = 8;
 const ADMIN_SHA256_DEFAULT = '2f41ff8131a14fa60c632276c0cd7b7e9411caf00e92373f04bc93dfecded19a'; // same hash as plan.js
-const PLAN_COL = { premium: 'premium_until', pro: 'pro_until' };
+const PLAN_COL = { pro: 'pro_until', proai: 'proai_until' };
 
 function posInt(v, d) { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : d; }
 
 function settings(env) {
   const months = posInt(env.PLAN_MONTHS, 6);
-  const onSale = String(env.PLANS_ON_SALE || 'premium').split(',').map(s => s.trim().toLowerCase());
+  const onSale = String(env.PLANS_ON_SALE || 'pro').split(',').map(s => s.trim().toLowerCase());
   const missing = [];
   if (!env.DB) missing.push('DB');
   if (!env.SEPAY_WEBHOOK_SECRET && !env.SEPAY_API_KEY) missing.push('SEPAY_WEBHOOK_SECRET');
@@ -40,9 +42,10 @@ function settings(env) {
     prefix: String(env.PAY_CODE_PREFIX || 'SL').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'SL',
     adminHash: String(env.ADMIN_EMAIL_SHA256 || ADMIN_SHA256_DEFAULT).toLowerCase(),
     plans: {
-      premium: { id: 'premium', name: 'SATLAB Học', amount: posInt(env.PRICE_PREMIUM, 294000), months, onSale: onSale.includes('premium') },
-      pro: { id: 'pro', name: 'SATLAB Học + AI Pro', amount: posInt(env.PRICE_PRO, 630000), months, onSale: onSale.includes('pro') }
+      pro: { id: 'pro', name: 'SATLab Pro', amount: posInt(env.PRICE_PRO, 294000), months, onSale: onSale.includes('pro') },
+      proai: { id: 'proai', name: 'SATLab Pro + AI', amount: posInt(env.PRICE_PRO_AI, 630000), months, onSale: onSale.includes('proai') }
     },
+    seller: String(env.SELLER_NAME || 'SATLab').trim().slice(0, 80),
     bank: { account: String(env.SEPAY_BANK_ACCOUNT || '').trim(), code: String(env.SEPAY_BANK_CODE || '').trim(), holder: String(env.SEPAY_ACCOUNT_NAME || '').trim() },
     qrBase: String(env.QR_BASE || 'https://vietqr.app/img'),
     holdMinutes: posInt(env.ORDER_HOLD_MINUTES, 30),
@@ -91,11 +94,12 @@ function json(body, status, extra) {
 // ── Database ───────────────────────────────────────────────────
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS orders (code TEXT PRIMARY KEY, email TEXT NOT NULL, plan TEXT NOT NULL, amount INTEGER NOT NULL, months INTEGER NOT NULL,
-     status TEXT NOT NULL DEFAULT 'pending', granted INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, paid_at TEXT)`,
+     status TEXT NOT NULL DEFAULT 'pending', granted INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, paid_at TEXT,
+     period_start TEXT, period_end TEXT)`,
   `CREATE INDEX IF NOT EXISTS orders_email ON orders (email, created_at)`,
   `CREATE TABLE IF NOT EXISTS payments (tx_id TEXT PRIMARY KEY, order_code TEXT, amount INTEGER NOT NULL, content TEXT, gateway TEXT, tx_date TEXT, reference TEXT, received_at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS payments_order ON payments (order_code)`,
-  `CREATE TABLE IF NOT EXISTS subs (email TEXT PRIMARY KEY, premium_until TEXT, pro_until TEXT, updated_at TEXT)`,
+  `CREATE TABLE IF NOT EXISTS subs (email TEXT PRIMARY KEY, pro_until TEXT, proai_until TEXT, updated_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS grants (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, plan TEXT NOT NULL, months INTEGER NOT NULL, by_email TEXT NOT NULL, at TEXT NOT NULL)`
 ];
 const schemaDone = new WeakSet();
@@ -108,13 +112,13 @@ async function db(env) {
 }
 
 async function planOf(env, email, now) {
-  const out = { plan: 'free', premiumUntil: null, proUntil: null };
+  const out = { plan: 'free', proUntil: null, proaiUntil: null };
   if (!env.DB || !email) return out;
-  const row = await (await db(env)).prepare('SELECT premium_until, pro_until FROM subs WHERE email = ?1').bind(email).first();
+  const row = await (await db(env)).prepare('SELECT pro_until, proai_until FROM subs WHERE email = ?1').bind(email).first();
   if (!row) return out;
   const t = sqlTime(now);
-  if (row.premium_until && row.premium_until > t) { out.plan = 'premium'; out.premiumUntil = isoTime(row.premium_until); }
   if (row.pro_until && row.pro_until > t) { out.plan = 'pro'; out.proUntil = isoTime(row.pro_until); }
+  if (row.proai_until && row.proai_until > t) { out.plan = 'proai'; out.proaiUntil = isoTime(row.proai_until); }
   return out;
 }
 
@@ -178,6 +182,7 @@ function orderView(o, c, received) {
   return {
     code: o.code, plan: o.plan, planName: (c.plans[o.plan] || {}).name || o.plan, amount: o.amount, months: o.months,
     status: o.status, received: received || 0, createdAt: isoTime(o.created_at), expiresAt: isoTime(o.expires_at), paidAt: isoTime(o.paid_at),
+    periodStart: isoTime(o.period_start), periodEnd: isoTime(o.period_end),
     bank: { code: c.bank.code, account: c.bank.account, holder: c.bank.holder }, qr: c.qrBase + '?' + q.toString()
   };
 }
@@ -220,6 +225,22 @@ async function readOrder(req, env, c, cors, now, url) {
   if (!o) return json({ error: 'Không tìm thấy đơn.', code: 'no-order' }, 404, cors);
   const sum = await d.prepare('SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE order_code = ?1').bind(code).first();
   return json({ order: orderView(o, c, sum ? sum.s : 0), me: await planOf(env, who.email, now) }, 200, cors);
+}
+
+// The account's billing history: every paid order, and an order still waiting inside its hold.
+async function invoices(req, env, c, cors, now) {
+  const who = await whoAmI(req, env, c);
+  if (!who.email) return authError(who, cors);
+  let rows = [];
+  if (env.DB) {
+    rows = (await (await db(env)).prepare(`SELECT * FROM orders WHERE email = ?1 AND (status = 'paid' OR expires_at > ?2) ORDER BY COALESCE(paid_at, created_at) DESC LIMIT 60`)
+      .bind(who.email, sqlTime(now)).all()).results || [];
+  }
+  return json(Object.assign({ email: who.email, seller: c.seller, ready: c.ready, plans: publicPlans(c), invoices: rows.map(o => {
+    const v = orderView(o, c, 0);
+    delete v.qr; delete v.bank; delete v.received; // the list needs neither; a waiting order is paid from the buy page
+    return v;
+  }) }, await planOf(env, who.email, now)), 200, cors);
 }
 
 async function me(req, env, c, cors, now) {
@@ -303,7 +324,11 @@ async function sepayWebhook(req, env, c, now) {
     d.prepare(`UPDATE orders SET status = 'paid', paid_at = ?2 WHERE code = ?1 AND status = 'pending'
                  AND amount <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE order_code = ?1)`).bind(order.code, t),
     d.prepare(grantSQL(order.plan, true)).bind(order.code, t),
-    d.prepare(`UPDATE orders SET granted = 1 WHERE code = ?1 AND status = 'paid' AND granted = 0`).bind(order.code)
+    // ...and the order keeps the months it paid for, which is what its invoice shows
+    d.prepare(`UPDATE orders SET granted = 1,
+                 period_end = (SELECT ${PLAN_COL[order.plan]} FROM subs WHERE email = orders.email),
+                 period_start = datetime((SELECT ${PLAN_COL[order.plan]} FROM subs WHERE email = orders.email), '-' || months || ' months')
+               WHERE code = ?1 AND status = 'paid' AND granted = 0`).bind(order.code)
   ]);
   return json({ success: true });
 }
@@ -332,7 +357,7 @@ async function adminOverview(req, env, c, cors) {
     out.orders = (await d.prepare('SELECT code, email, plan, amount, months, status, created_at, paid_at FROM orders ORDER BY created_at DESC LIMIT 30').all()).results || [];
     out.payments = (await d.prepare(`SELECT p.tx_id, p.order_code, p.amount, p.content, p.gateway, p.tx_date, p.received_at, o.status AS order_status, o.amount AS order_amount, o.email
                                        FROM payments p LEFT JOIN orders o ON o.code = p.order_code ORDER BY p.received_at DESC LIMIT 30`).all()).results || [];
-    out.subs = (await d.prepare('SELECT email, premium_until, pro_until, updated_at FROM subs ORDER BY updated_at DESC LIMIT 50').all()).results || [];
+    out.subs = (await d.prepare('SELECT email, pro_until, proai_until, updated_at FROM subs ORDER BY updated_at DESC LIMIT 50').all()).results || [];
   }
   return json(out, 200, cors);
 }
@@ -347,7 +372,7 @@ async function adminGrant(req, env, c, cors, now) {
   const email = String(b.email || '').trim().toLowerCase();
   const plan = String(b.plan || '');
   const months = parseInt(b.months, 10);
-  if (!/^[^\s@]+@[^\s@]+$/.test(email) || !PLAN_COL[plan] || !(months >= 0 && months <= 36)) return json({ error: 'Need an email, a plan (premium or pro) and months from 0 to 36.' }, 400, cors);
+  if (!/^[^\s@]+@[^\s@]+$/.test(email) || !PLAN_COL[plan] || !(months >= 0 && months <= 36)) return json({ error: 'Need an email, a plan (pro or proai) and months from 0 to 36.' }, 400, cors);
   const d = await db(env);
   const t = sqlTime(now);
   const log = d.prepare('INSERT INTO grants (email, plan, months, by_email, at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(email, plan, months, who.email, t);
@@ -368,6 +393,7 @@ export default {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (path === '/api/pay/config' && req.method === 'GET') return json({ ready: c.ready, plans: publicPlans(c) }, 200, Object.assign({}, cors, { 'Cache-Control': 'public, max-age=120' }));
       if (path === '/api/pay/me' && req.method === 'GET') return await me(req, env, c, cors, now);
+      if (path === '/api/pay/invoices' && req.method === 'GET') return await invoices(req, env, c, cors, now);
       if (path === '/api/pay/order' && req.method === 'POST') return await createOrder(req, env, c, cors, now);
       if (path === '/api/pay/order' && req.method === 'GET') return await readOrder(req, env, c, cors, now, url);
       if (path === '/api/pay/admin/overview' && req.method === 'GET') return await adminOverview(req, env, c, cors);

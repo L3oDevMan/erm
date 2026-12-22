@@ -55,7 +55,7 @@
       a('games.html', 'game', 'SAT Games', 'games.html') +
       group('you', 'weak', 'Your progress',
         a('weakness.html', null, 'Weakness Profile', 'weakness.html') + a('previous-scores.html', null, 'Previous Scores', 'previous-scores.html')) +
-      // plan.js adds the Premium link once the store is open (before that for the admin only), and Admin for the admin.
+      // plan.js adds the SATLab Pro link once the store is open (before that for the admin only), and Admin for the admin.
       a('settings.html', 'set', 'Settings', 'settings.html') +
       '</nav><div class="sb-foot">Not affiliated with College Board</div>';
     // Until home.css arrives the menu has no styles: its icons would be drawn page-wide and solid black
@@ -133,7 +133,7 @@
   // Show the sidebar as soon as <body> exists, without waiting for big scripts
   // further down the page (e.g. the 4 MB question bank) to download.
   function mount() { document.body.insertBefore(el, document.body.firstChild); }
-  // plan.js adds the Premium and Admin links to this sidebar, and knows the account's plan.
+  // plan.js adds the SATLab Pro and Admin links to this sidebar, and knows the account's plan.
   if (!window.Plan) { var ps = document.createElement('script'); ps.src = 'plan.js?v=3'; document.head.appendChild(ps); }
   if (document.body) mount();
   else new MutationObserver(function (_, obs) {

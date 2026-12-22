@@ -117,7 +117,7 @@
 
   <div class="ad-hero">
     <h1 class="ad-title">Admin</h1>
-    <p class="ad-sub">Switch this account between plans to test what Premium and AI Pro users see, and look after payments.</p>
+    <p class="ad-sub">Switch this account between plans to test what SATLab Pro and Pro + AI users see, and look after payments.</p>
   </div>
   <hr class="divider" />
 
@@ -136,13 +136,13 @@
           <span class="plan-top"><span class="plan-name">Free</span><span class="plan-check"></span></span>
           <span class="plan-desc">What everyone gets today. Clears the test plan.</span>
         </button>
-        <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="premium">
-          <span class="plan-top"><span class="plan-name">SATLAB Học</span><span class="plan-check"></span></span>
-          <span class="plan-desc">Premium. <code>Plan.has('premium')</code> is true.</span>
-        </button>
         <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="pro">
-          <span class="plan-top"><span class="plan-name">SATLAB Học + AI Pro</span><span class="plan-check"></span></span>
-          <span class="plan-desc">Premium and AI Pro. <code>Plan.has('premium')</code> and <code>Plan.has('aipro')</code> are true.</span>
+          <span class="plan-top"><span class="plan-name">SATLab Pro</span><span class="plan-check"></span></span>
+          <span class="plan-desc">The paid plan. <code>Plan.has('pro')</code> is true.</span>
+        </button>
+        <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="proai">
+          <span class="plan-top"><span class="plan-name">SATLab Pro + AI</span><span class="plan-check"></span></span>
+          <span class="plan-desc">Pro with the AI tools. <code>Plan.has('pro')</code> and <code>Plan.has('aipro')</code> are true.</span>
         </button>
       </div>
       <div class="ad-msg" id="ad-msg" role="status"></div>
@@ -150,8 +150,8 @@
       <div class="ad-note">
         <b>Test only.</b> The plan is saved in this browser for your account. Nothing is charged and nothing is sent to the server.
         Other devices and other accounts stay on Free, and logging out turns it off.
-        A test plan lifts the Free limits (tests 6 and up, drill sets 4 and up, one game a day) and marks your plan on the <a href="premium.html">Premium page</a>.
-        New premium features can check <code>Plan.has('premium')</code> or <code>Plan.has('aipro')</code> from <code>plan.js</code>.
+        A test plan lifts the Free limits (tests 6 and up, drill sets 4 and up, one game a day) and marks your plan on the <a href="premium.html">SATLab Pro page</a>.
+        New paid features can check <code>Plan.has('pro')</code> or <code>Plan.has('aipro')</code> from <code>plan.js</code>.
       </div>
 
       <h2 class="group-label" style="margin-top:2.5rem">Payments</h2>
@@ -162,7 +162,7 @@
         <h3 class="pa-h">Give or take away a plan by hand</h3>
         <form class="pa-form" id="pa-form">
           <label>Account email <input type="email" id="pa-email" required autocomplete="off" /></label>
-          <label>Plan <select id="pa-plan"><option value="premium">SATLAB Học</option><option value="pro">SATLAB Học + AI Pro</option></select></label>
+          <label>Plan <select id="pa-plan"><option value="pro">SATLab Pro</option><option value="proai">SATLab Pro + AI</option></select></label>
           <label>Months <input type="number" id="pa-months" min="0" max="36" value="6" required /></label>
           <button type="submit">Apply</button>
         </form>
@@ -257,7 +257,7 @@
       const st = r.data.store;
       status.innerHTML = st.ready
         ? '<span>The store is</span> <span class="ad-pill">Open</span> <span>On sale: ' + esc(st.plans.filter(p => p.onSale).map(p => p.name + ' ' + vnd(p.amount) + ' / ' + p.months + ' months').join(', ') || 'nothing') + '</span>'
-        : '<span>The store is</span> <span class="ad-pill is-free">Closed</span> <span>Students see no Premium page and can\u2019t pay.</span>';
+        : '<span>The store is</span> <span class="ad-pill is-free">Closed</span> <span>Students see no SATLab Pro page and can\u2019t pay.</span>';
       const items = Object.keys(SETTINGS).map(k => '<li class="' + (st.missing.indexOf(k) < 0 ? 'is-ok' : '') + '"><span>' + SETTINGS[k] + '</span></li>');
       items.push('<li class="' + (st.webhookAuth === 'hmac' ? 'is-ok' : '') + '"><span>SePay\u2019s calls are checked by ' + (st.webhookAuth === 'hmac' ? 'signature (HMAC-SHA256)' : st.webhookAuth === 'apikey' ? 'API key. A signature (HMAC-SHA256) is safer: choose it in SePay and save its secret as <code>SEPAY_WEBHOOK_SECRET</code>' : 'nothing yet') + '</span></li>');
       items.push('<li class="' + (st.open ? 'is-ok' : '') + '"><span>the switch <code>STORE_OPEN</code> is <code>true</code></span></li>');
@@ -280,7 +280,7 @@
       try {
         const r = await Plan.ask('/api/pay/admin/grant', { auth: true, body });
         if (!r.ok) throw new Error(r.data.error || 'The payment server refused it.');
-        const end = r.data.proUntil || r.data.premiumUntil;
+        const end = r.data.proaiUntil || r.data.proUntil;
         m.textContent = 'Done: ' + r.data.email + ' is on ' + Plan.info(r.data.plan).name + (end && r.data.plan !== 'free' ? ' until ' + new Date(end).toLocaleDateString() : '') + '.';
         loadPayments();
       } catch (err) { m.className = 'ad-msg err'; m.textContent = err.message || 'Could not reach the payment server.'; }
