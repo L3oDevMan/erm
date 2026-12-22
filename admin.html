@@ -58,6 +58,31 @@
     .plan-option[aria-checked="true"] .plan-check::after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--black); }
     .plan-desc { font-size:12.5px; line-height:1.55; color:var(--gray-mid); }
 
+    /* Payments */
+    .pa-list { list-style:none; margin:0 0 1.5rem; display:grid; gap:8px; font-size:14px; }
+    .pa-list li { display:flex; gap:10px; align-items:baseline; line-height:1.5; }
+    .pa-list li::before { content:'○'; color:var(--gray-mid); }
+    .pa-list li.is-ok::before { content:'✓'; color:var(--correct); font-weight:700; }
+    .pa-list code, .pa-form code { font-size:12.5px; }
+    .pa-h { font-size:14px; font-weight:600; margin:1.75rem 0 .75rem; }
+    .pa-form { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+    .pa-form label { display:grid; gap:4px; font-size:12px; color:var(--gray-mid); }
+    .pa-form input, .pa-form select { font:inherit; font-size:14px; padding:8px 10px; border-radius:6px; border:1px solid var(--gray-border); background:transparent; color:inherit; }
+    .pa-form input[type="email"] { width:240px; max-width:100%; }
+    .pa-form input[type="number"] { width:80px; }
+    .pa-form button { font:inherit; font-size:14px; font-weight:600; padding:9px 16px; border-radius:6px; border:1px solid var(--black); background:var(--black); color:var(--white); cursor:pointer; }
+    .pa-form button:disabled { opacity:.6; cursor:progress; }
+    .pa-scroll { overflow-x:auto; border:1px solid var(--gray-border); border-radius:8px; }
+    .pa-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .pa-table th, .pa-table td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--gray-border); white-space:nowrap; }
+    .pa-table th { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-mid); font-weight:600; }
+    .pa-table tr:last-child td { border-bottom:0; }
+    .pa-table td.is-wrap { white-space:normal; min-width:180px; }
+    .pa-tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11.5px; font-weight:600; border:1px solid var(--gray-border); color:var(--gray-mid); }
+    .pa-tag.is-ok { border-color:var(--correct); color:var(--correct); }
+    .pa-tag.is-bad { border-color:var(--incorrect); color:var(--incorrect); }
+    .pa-empty { padding:12px; font-size:13px; color:var(--gray-mid); }
+
     .ad-msg { min-height:1.4em; margin-top:1rem; font-size:13px; }
     .ad-msg.err { color:#c0392b; }
     .ad-note { margin-top:2rem; padding:14px 16px; border-radius:10px; border:1px dashed var(--gray-border); font-size:13px; line-height:1.65; color:var(--gray-mid); }
@@ -76,7 +101,7 @@
   <link rel="stylesheet" href="theme.css?v=9" />
   <link rel="stylesheet" href="motion.css?v=1" />
   <script src="motion.js?v=1" defer></script>
-  <script src="sidebar.js?v=15"></script>
+  <script src="sidebar.js?v=16"></script>
   <script src="kbd.js"></script>
 </head>
 <body>
@@ -92,7 +117,7 @@
 
   <div class="ad-hero">
     <h1 class="ad-title">Admin</h1>
-    <p class="ad-sub">Switch this account between plans to test what Premium and AI Pro users see.</p>
+    <p class="ad-sub">Switch this account between plans to test what SATLab Pro and Pro + AI users see, and look after payments.</p>
   </div>
   <hr class="divider" />
 
@@ -111,13 +136,13 @@
           <span class="plan-top"><span class="plan-name">Free</span><span class="plan-check"></span></span>
           <span class="plan-desc">What everyone gets today. Clears the test plan.</span>
         </button>
-        <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="premium">
-          <span class="plan-top"><span class="plan-name">SATLAB Học</span><span class="plan-check"></span></span>
-          <span class="plan-desc">Premium. <code>Plan.has('premium')</code> is true.</span>
-        </button>
         <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="pro">
-          <span class="plan-top"><span class="plan-name">SATLAB Học + AI Pro</span><span class="plan-check"></span></span>
-          <span class="plan-desc">Premium and AI Pro. <code>Plan.has('premium')</code> and <code>Plan.has('aipro')</code> are true.</span>
+          <span class="plan-top"><span class="plan-name">SATLab Pro</span><span class="plan-check"></span></span>
+          <span class="plan-desc">The paid plan. <code>Plan.has('pro')</code> is true.</span>
+        </button>
+        <button type="button" class="plan-option" role="radio" aria-checked="false" data-plan="proai">
+          <span class="plan-top"><span class="plan-name">SATLab Pro + AI</span><span class="plan-check"></span></span>
+          <span class="plan-desc">Pro with the AI tools. <code>Plan.has('pro')</code> and <code>Plan.has('aipro')</code> are true.</span>
         </button>
       </div>
       <div class="ad-msg" id="ad-msg" role="status"></div>
@@ -125,8 +150,30 @@
       <div class="ad-note">
         <b>Test only.</b> The plan is saved in this browser for your account. Nothing is charged and nothing is sent to the server.
         Other devices and other accounts stay on Free, and logging out turns it off.
-        No features are locked behind a plan yet, so for now the visible change is on the <a href="premium.html">Premium page</a>,
-        which marks your current plan. New premium features can check <code>Plan.has('premium')</code> or <code>Plan.has('aipro')</code> from <code>plan.js</code>.
+        A test plan lifts the Free limits (tests 6 and up, drill sets 4 and up, one game a day) and marks your plan on the <a href="premium.html">SATLab Pro page</a>.
+        New paid features can check <code>Plan.has('pro')</code> or <code>Plan.has('aipro')</code> from <code>plan.js</code>.
+      </div>
+
+      <h2 class="group-label" style="margin-top:2.5rem">Payments</h2>
+      <div class="ad-status" id="pa-status" aria-live="polite">Asking the payment server…</div>
+      <div id="pa-body" hidden>
+        <ul class="pa-list" id="pa-list"></ul>
+
+        <h3 class="pa-h">Give or take away a plan by hand</h3>
+        <form class="pa-form" id="pa-form">
+          <label>Account email <input type="email" id="pa-email" required autocomplete="off" /></label>
+          <label>Plan <select id="pa-plan"><option value="pro">SATLab Pro</option><option value="proai">SATLab Pro + AI</option></select></label>
+          <label>Months <input type="number" id="pa-months" min="0" max="36" value="6" required /></label>
+          <button type="submit">Apply</button>
+        </form>
+        <div class="ad-msg" id="pa-msg" role="status"></div>
+        <div class="ad-note">For a transfer that came with the wrong note, or a refund. Months are added to what the account already has; <b>0 months</b> takes the plan away.</div>
+
+        <h3 class="pa-h">Latest orders</h3>
+        <div class="pa-scroll" id="pa-orders"></div>
+        <h3 class="pa-h">Latest transfers SePay reported</h3>
+        <div class="pa-scroll" id="pa-pays"></div>
+        <div class="ad-note">A transfer marked <b>no order</b> carried no order code in its note, so nothing was opened for it. Find the student, then give the plan by hand above.</div>
       </div>
     </div>
   </div>
@@ -135,7 +182,7 @@
 </div>
 
 <script src="auth.js"></script>
-<script src="plan.js?v=2"></script>
+<script src="plan.js?v=3"></script>
 <script>
   (function () {
     const gate = document.getElementById('ad-gate');
@@ -180,7 +227,65 @@
       gate.hidden = true;
       panel.hidden = false;
       paint();
+      loadPayments();
     })();
+
+    // ── Payments (the payment Worker, pay-worker/ in this repo) ─────────────
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    const when = t => { const d = new Date(String(t || '').replace(' ', 'T') + 'Z'); return isNaN(d) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+    const table = (heads, rows, empty) => rows.length
+      ? '<table class="pa-table"><thead><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table>'
+      : '<div class="pa-empty">' + empty + '</div>';
+    const SETTINGS = {
+      DB: 'the D1 database is bound to the Worker as <code>DB</code>',
+      SEPAY_WEBHOOK_SECRET: 'the webhook\u2019s secret from SePay is saved as <code>SEPAY_WEBHOOK_SECRET</code>',
+      SEPAY_BANK_ACCOUNT: 'the account number students pay into is saved as <code>SEPAY_BANK_ACCOUNT</code>',
+      SEPAY_BANK_CODE: 'the bank\u2019s short name is saved as <code>SEPAY_BANK_CODE</code>'
+    };
+    async function loadPayments() {
+      const status = document.getElementById('pa-status'), body = document.getElementById('pa-body');
+      let r;
+      try { r = await Plan.ask('/api/pay/admin/overview', { auth: true }); } catch (e) { r = null; }
+      if (!r || !r.ok) {
+        body.hidden = true;
+        status.innerHTML = r && (r.status === 401 || r.status === 403)
+          ? 'The payment server didn\u2019t accept this login. Log out and in again.'
+          : 'The payment server isn\u2019t answering at <code>' + esc(Plan.payApi) + '</code>. It may not be deployed yet: the steps are in <code>pay-worker/README.md</code>. Until then the store stays closed and nothing is on sale.';
+        return;
+      }
+      const st = r.data.store;
+      status.innerHTML = st.ready
+        ? '<span>The store is</span> <span class="ad-pill">Open</span> <span>On sale: ' + esc(st.plans.filter(p => p.onSale).map(p => p.name + ' ' + vnd(p.amount) + ' / ' + p.months + ' months').join(', ') || 'nothing') + '</span>'
+        : '<span>The store is</span> <span class="ad-pill is-free">Closed</span> <span>Students see no SATLab Pro page and can\u2019t pay.</span>';
+      const items = Object.keys(SETTINGS).map(k => '<li class="' + (st.missing.indexOf(k) < 0 ? 'is-ok' : '') + '"><span>' + SETTINGS[k] + '</span></li>');
+      items.push('<li class="' + (st.webhookAuth === 'hmac' ? 'is-ok' : '') + '"><span>SePay\u2019s calls are checked by ' + (st.webhookAuth === 'hmac' ? 'signature (HMAC-SHA256)' : st.webhookAuth === 'apikey' ? 'API key. A signature (HMAC-SHA256) is safer: choose it in SePay and save its secret as <code>SEPAY_WEBHOOK_SECRET</code>' : 'nothing yet') + '</span></li>');
+      items.push('<li class="' + (st.open ? 'is-ok' : '') + '"><span>the switch <code>STORE_OPEN</code> is <code>true</code></span></li>');
+      document.getElementById('pa-list').innerHTML = items.join('');
+      document.getElementById('pa-orders').innerHTML = table(['Code', 'Account', 'Plan', 'Amount', 'Made', 'Status'],
+        (r.data.orders || []).map(o => '<tr><td><code>' + esc(o.code) + '</code></td><td>' + esc(o.email) + '</td><td>' + esc(o.plan) + ' · ' + esc(o.months) + ' mo</td><td>' + vnd(o.amount) + '</td><td>' + esc(when(o.created_at)) + '</td><td><span class="pa-tag ' + (o.status === 'paid' ? 'is-ok' : '') + '">' + (o.status === 'paid' ? 'paid ' + esc(when(o.paid_at)) : 'waiting') + '</span></td></tr>'),
+        'No orders yet.');
+      document.getElementById('pa-pays').innerHTML = table(['Received', 'Amount', 'Order', 'Bank', 'Note'],
+        (r.data.payments || []).map(p => '<tr><td>' + esc(when(p.received_at)) + '</td><td>' + vnd(p.amount) + '</td><td>' + (p.order_code ? '<code>' + esc(p.order_code) + '</code> ' + esc(p.email || '') : '<span class="pa-tag is-bad">no order</span>') + '</td><td>' + esc(p.gateway) + '</td><td class="is-wrap">' + esc(p.content) + '</td></tr>'),
+        'No transfers reported yet.');
+      body.hidden = false;
+    }
+    document.getElementById('pa-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const m = document.getElementById('pa-msg'), btn = e.target.querySelector('button');
+      const body = { email: document.getElementById('pa-email').value.trim(), plan: document.getElementById('pa-plan').value, months: parseInt(document.getElementById('pa-months').value, 10) };
+      const what = body.months === 0 ? 'Take ' + Plan.info(body.plan).name + ' away from ' + body.email + '?' : 'Give ' + body.email + ' ' + body.months + ' month(s) of ' + Plan.info(body.plan).name + '?';
+      if (!confirm(what)) return;
+      m.className = 'ad-msg'; m.textContent = ''; btn.disabled = true;
+      try {
+        const r = await Plan.ask('/api/pay/admin/grant', { auth: true, body });
+        if (!r.ok) throw new Error(r.data.error || 'The payment server refused it.');
+        const end = r.data.proaiUntil || r.data.proUntil;
+        m.textContent = 'Done: ' + r.data.email + ' is on ' + Plan.info(r.data.plan).name + (end && r.data.plan !== 'free' ? ' until ' + new Date(end).toLocaleDateString() : '') + '.';
+        loadPayments();
+      } catch (err) { m.className = 'ad-msg err'; m.textContent = err.message || 'Could not reach the payment server.'; }
+      btn.disabled = false;
+    });
   })();
 </script>
 </body>
