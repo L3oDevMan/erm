@@ -238,7 +238,7 @@
     if (!until) { $('bl-plan-line').textContent = 'Gói thử của admin, chỉ có trên trình duyệt này.'; return; }
     var left = Math.ceil((until.getTime() - Date.now()) / 864e5);
     $('bl-plan-line').innerHTML = 'Dùng đến <b>' + esc(day(until)) + '</b>' + (left <= 30 ? ' (còn ' + left + ' ngày)' : '') + '. Gói không tự gia hạn: hết hạn thì tài khoản trở về bản miễn phí.';
-    if (onSale) { btn.hidden = false; btn.href = 'premium.html?pay=' + plan; btn.textContent = 'Gia hạn thêm ' + o.months + ' tháng'; }
+    if (onSale) { btn.hidden = false; btn.href = 'premium.html'; btn.textContent = 'Gia hạn'; } // the plan page is where 1 month or 1 year is picked
   }
 
   // ── Invoices ───────────────────────────────────────────────────
@@ -247,8 +247,8 @@
     var waiting = data.invoices.filter(function (i) { return i.status !== 'paid'; })[0];
     $('bl-pending').hidden = !waiting;
     if (waiting) {
-      $('bl-pending-line').textContent = waiting.planName + ' · ' + money(waiting.amount) + ' · nội dung chuyển khoản ' + waiting.code;
-      $('bl-pending-btn').href = 'premium.html?pay=' + waiting.plan;
+      $('bl-pending-line').textContent = waiting.planName + ' · ' + (waiting.months === 12 ? '1 năm' : waiting.months + ' tháng') + ' · ' + money(waiting.amount) + ' · nội dung chuyển khoản ' + waiting.code;
+      $('bl-pending-btn').href = 'premium.html?pay=' + waiting.plan + '&months=' + waiting.months; // the same length, so the same order comes back
     }
     $('bl-state').hidden = paid.length > 0; $('bl-list').hidden = !paid.length;
     if (!paid.length) { $('bl-state').textContent = 'Chưa có hóa đơn nào. Hóa đơn xuất hiện ở đây ngay khi một khoản thanh toán được ghi nhận.'; return; }

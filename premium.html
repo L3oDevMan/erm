@@ -17,7 +17,7 @@
   <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SATLab Pro</title>
-  <meta name="description" content="SATLab Pro: gói học SAT trả một lần cho 6 tháng, thanh toán bằng chuyển khoản." />
+  <meta name="description" content="SATLab Pro: gói học SAT mua theo tháng hoặc theo năm, thanh toán bằng chuyển khoản." />
   <link rel="icon" type="image/svg+xml" href="brand/satlab-icon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png" />
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
@@ -51,6 +51,12 @@
     .pr-desc { margin-top: 8px; font-size: 14.5px; line-height: 1.5; color: var(--muted); min-height: 44px; }
 
     .pr-price { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+    /* 1 month or 1 year: the buyer picks, and the price block and button follow */
+    .pr-terms { display: inline-grid; grid-auto-flow: column; gap: 4px; margin-bottom: 16px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--band); }
+    .pr-term { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font: 600 14px/1.2 var(--font-ui); cursor: pointer; transition: background .15s, color .15s; }
+    .pr-term[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
+    .pr-term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pr-term-tag { padding: 1px 7px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 11.5px; white-space: nowrap; }
     .pr-was { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--faint); }
     .pr-was s { text-decoration-thickness: 1.5px; }
     .pr-off { padding: 2px 8px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); font-weight: 700; font-size: 12.5px; }
@@ -176,7 +182,7 @@
   <main class="pr-wrap">
     <div class="pr-kicker">SATLab Pro</div>
     <h1 class="pr-title">Chọn gói học của bạn</h1>
-    <p class="pr-sub">Trả một lần cho 6 tháng. Toàn bộ bản miễn phí vẫn giữ nguyên, gói nào cũng mở thêm công cụ để học nhanh hơn.</p>
+    <p class="pr-sub">Mua theo tháng, hoặc trả một lần cho cả năm. Toàn bộ bản miễn phí vẫn giữ nguyên, gói nào cũng mở thêm công cụ để học nhanh hơn.</p>
     <div class="pr-code">Ưu đãi sớm −30% với mã <b>EARLYBIRD30</b></div>
     <div><div class="pr-mine" id="pr-mine" hidden></div></div>
     <p class="pr-bill" data-billing-link hidden><a href="billing.html">Hóa đơn và lịch sử thanh toán</a></p>
@@ -184,13 +190,14 @@
 
     <div class="pr-grid">
       <!-- Card 1 -->
-      <section class="pr-card" aria-labelledby="p1" data-plan-id="pro" data-amount="294000">
+      <section class="pr-card" aria-labelledby="p1" data-plan-id="pro" data-amount="49000">
         <h2 class="pr-name" id="p1">SATLab Pro</h2>
         <p class="pr-desc">Từ vựng nền tảng, luyện Desmos và ôn lại lỗi sai, có chấm ngay</p>
         <div class="pr-price">
+          <div class="pr-terms" role="group" aria-label="Thời hạn"><button class="pr-term" type="button" data-months="1" aria-pressed="true">1 tháng</button><button class="pr-term" type="button" data-months="12" aria-pressed="false">1 năm <span class="pr-term-tag">2 tháng miễn phí</span></button></div>
           <div class="pr-was"><s>70.000đ</s><span class="pr-off">−30% EARLYBIRD30</span></div>
           <div class="pr-now"><span class="only">Chỉ</span><b>49.000đ</b><span>/tháng</span></div>
-          <div class="pr-once"><b>294.000đ</b> trả một lần · 6 tháng</div>
+          <div class="pr-once"><b>49.000đ</b> trả một lần · 1 tháng</div>
         </div>
         <ul class="pr-list">
           <li><b>Word Defense:</b> game tower defense học từ, tự chọn số từ muốn học (gợi ý 20 từ), có “Chơi lại để khóa trí nhớ?”</li>
@@ -202,30 +209,31 @@
         <div class="pr-keep">Giữ toàn bộ bản miễn phí: SATLab Foundation, Full Test, Adaptive Test, Topical Drills, Active Recall, Hard Question Bank, Weakness Profile</div>
         <div class="pr-keep is-no">Không gồm: AI cá nhân hóa, AI gợi ý và các công cụ phân tích của gói Pro + AI.</div>
         <button class="pr-cta" type="button" data-plan="SATLab Pro">Chọn gói này <span aria-hidden="true">→</span></button>
-        <p class="pr-fine">Trả một lần bằng chuyển khoản cho 6 tháng. Không tự gia hạn, không tự trừ tiền.</p>
+        <p class="pr-fine">Trả một lần bằng chuyển khoản cho 1 tháng. Không tự gia hạn, không tự trừ tiền.</p>
       </section>
 
       <!-- Card 2 -->
-      <section class="pr-card is-pro" aria-labelledby="p2" data-plan-id="proai" data-amount="630000">
+      <section class="pr-card is-pro" aria-labelledby="p2" data-plan-id="proai" data-amount="105000">
         <span class="pr-flag">Học + luyện thi</span>
         <h2 class="pr-name" id="p2">SATLab Pro + AI</h2>
         <p class="pr-desc">Mọi thứ trong SATLab Pro, kèm gia sư AI và kế hoạch học cá nhân</p>
         <div class="pr-price">
+          <div class="pr-terms" role="group" aria-label="Thời hạn"><button class="pr-term" type="button" data-months="1" aria-pressed="true">1 tháng</button><button class="pr-term" type="button" data-months="12" aria-pressed="false">1 năm <span class="pr-term-tag">2 tháng miễn phí</span></button></div>
           <div class="pr-was"><s>150.000đ</s><span class="pr-off">−30% EARLYBIRD30</span></div>
           <div class="pr-now"><span class="only">Chỉ</span><b>105.000đ</b><span>/tháng</span></div>
-          <div class="pr-once"><b>630.000đ</b> trả một lần · 6 tháng</div>
+          <div class="pr-once"><b>105.000đ</b> trả một lần · 1 tháng</div>
         </div>
         <ul class="pr-list">
           <li><b>Mọi thứ trong SATLab Pro</b></li>
-          <li><b>Bộ công cụ AI, trọn 6 tháng</b> (+336.000đ, mua riêng 450.000đ) <span class="pr-soon">Sắp có</span></li>
+          <li><b>Bộ công cụ AI</b> (+56.000đ mỗi tháng, mua riêng 75.000đ mỗi tháng) <span class="pr-soon">Sắp có</span></li>
           <li class="is-sub"><b>AI Study Plan:</b> lịch học từng ngày dựa trên Weakness Profile và đồng hồ đếm ngược đến ngày thi, tự điều chỉnh khi bạn bỏ lỡ một ngày</li>
           <li class="is-sub"><b>AI Hint kiểu Socratic:</b> liên tục gợi ý và đặt câu hỏi dẫn dắt, không đưa đáp án ngay (150 lượt/tháng)</li>
           <li class="is-sub"><b>AI giảng topic:</b> giải thích lại khái niệm bạn còn yếu như một gia sư riêng</li>
           <li><b>Bộ phân tích nâng cao:</b> Mistake Budget, Pace Coach, Confidence Check <span class="pr-soon">Sắp có</span></li>
         </ul>
-        <div class="pr-save">Rẻ hơn 114.000đ so với mua riêng bộ công cụ AI</div>
+        <div class="pr-save">Rẻ hơn 19.000đ mỗi tháng so với mua riêng bộ công cụ AI</div>
         <button class="pr-cta" type="button" data-plan="SATLab Pro + AI">Chọn gói này <span aria-hidden="true">→</span></button>
-        <p class="pr-fine">Trả một lần bằng chuyển khoản cho 6 tháng. Không tự gia hạn, không tự trừ tiền.</p>
+        <p class="pr-fine">Trả một lần bằng chuyển khoản cho 1 tháng. Không tự gia hạn, không tự trừ tiền.</p>
       </section>
     </div>
   </main>
@@ -307,6 +315,41 @@
   var ARROW = ' <span aria-hidden="true">→</span>';
   function offer(id) { for (var i = 0; i < store.plans.length; i++) if (store.plans[i].id === id) return store.plans[i]; return null; }
 
+  // ── 1 month or 1 year ──────────────────────────────────────────
+  var picked = {}; // plan id → months the buyer picked on its card
+  function span(months) { return months === 12 ? '1 năm' : months + ' tháng'; }
+  // The lengths the payment Worker sells a plan for. A Worker from before the two lengths names one price and length.
+  function termsOf(o) { return o && o.terms && o.terms.length ? o.terms : (o && o.amount ? [{ months: o.months, amount: o.amount }] : []); }
+  function termOf(o, months) { var t = termsOf(o); for (var i = 0; i < t.length; i++) if (t[i].months === months) return t[i]; return t[0] || null; }
+  // What a year saves against twelve single months: whole months free, or a percentage.
+  function yearSaving(o, year) {
+    var m = termOf(o, 1);
+    if (!m || m.months !== 1 || !year || year.months !== 12 || m.amount * 12 <= year.amount) return null;
+    var free = (m.amount * 12 - year.amount) / m.amount;
+    return { full: m.amount * 12, text: free === Math.round(free) ? free + ' tháng miễn phí' : '−' + Math.round((1 - year.amount / (m.amount * 12)) * 100) + '%' };
+  }
+  cards.forEach(function (card) { card._was = card.querySelector('.pr-was').innerHTML; card._month = card.dataset.amount; }); // the page's own launch-price line, for 1 month
+  function showTerm(card, o) {
+    var id = card.dataset.planId, list = termsOf(o), t = termOf(o, picked[id]);
+    if (!t) return null;
+    picked[id] = t.months;
+    var box = card.querySelector('.pr-terms'), was = card.querySelector('.pr-was'), now = card.querySelector('.pr-now');
+    box.hidden = list.length < 2;
+    box.innerHTML = list.map(function (x) {
+      var save = yearSaving(o, x);
+      return '<button class="pr-term" type="button" data-months="' + x.months + '" aria-pressed="' + (x.months === t.months) + '">' + span(x.months) + (save ? ' <span class="pr-term-tag">' + save.text + '</span>' : '') + '</button>';
+    }).join('');
+    var save = yearSaving(o, t);
+    if (t.months === 1 && String(t.amount) === card._month) { was.hidden = false; was.innerHTML = card._was; } // the launch price the page was written with
+    else if (save) { was.hidden = false; was.innerHTML = '<s>' + money(save.full) + '</s><span class="pr-off">' + save.text + '</span>'; }
+    else was.hidden = true;
+    now.querySelector('b').textContent = money(t.amount);
+    now.lastElementChild.textContent = t.months === 1 ? '/tháng' : t.months === 12 ? '/năm' : '/' + t.months + ' tháng';
+    card.querySelector('.pr-once').innerHTML = '<b>' + money(t.amount) + '</b> trả một lần · ' + t.months + ' tháng' + (t.months > 1 ? ', khoảng ' + money(Math.round(t.amount / t.months / 100) * 100) + ' mỗi tháng' : '');
+    card.querySelector('.pr-fine').textContent = 'Trả một lần bằng chuyển khoản cho ' + span(t.months) + '. Không tự gia hạn, không tự trừ tiền.';
+    return t;
+  }
+
   // ── Who may see the page ───────────────────────────────────────
   // A remembered "open" shows the page at once and a fresh answer follows; a remembered "closed" is asked again
   // first, so the page appears the moment the store opens.
@@ -319,8 +362,11 @@
     paint(admin);
     Promise.all([Plan.config(true), Plan.refresh(true)]).then(function (x) {
       store = x[0] || store; paint(admin);
-      // premium.html?pay=pro (from the billing page): open that plan's payment box straight away
-      var want = new URLSearchParams(location.search).get('pay'), card = want && document.querySelector('.pr-card[data-plan-id="' + want.replace(/[^a-z]/g, '') + '"]');
+      // premium.html?pay=pro&months=12 (from the billing page): open that plan's payment box straight away, for that length
+      var q = new URLSearchParams(location.search);
+      var want = q.get('pay'), card = want && document.querySelector('.pr-card[data-plan-id="' + want.replace(/[^a-z]/g, '') + '"]');
+      var len = parseInt(q.get('months'), 10);
+      if (card && len && termOf(offer(card.dataset.planId), len) && termOf(offer(card.dataset.planId), len).months === len) { picked[card.dataset.planId] = len; paint(admin); }
       var btn = card && card.querySelector('.pr-cta');
       if (btn && !btn.disabled && btn.dataset.act === 'buy') btn.click();
     });
@@ -337,18 +383,13 @@
     cards.forEach(function (card) {
       var id = card.dataset.planId, o = offer(id), btn = card.querySelector('.pr-cta');
       var onSale = !!(store.ready && o && o.onSale);
-      // The Worker's price is the one charged: if it was changed there, show that one.
-      if (o && o.amount && String(o.amount) !== card.dataset.amount) {
-        card.dataset.amount = String(o.amount);
-        card.querySelector('.pr-once').innerHTML = '<b>' + money(o.amount) + '</b> trả một lần · ' + o.months + ' tháng';
-        card.querySelector('.pr-now b').textContent = money(Math.round(o.amount / o.months));
-        card.querySelector('.pr-was').hidden = true;
-      }
+      // The Worker's prices are the ones charged, so the card shows those, for the length the buyer picked.
+      var t = showTerm(card, o);
       btn.disabled = false; btn.classList.remove('is-soon'); btn.dataset.act = 'buy';
       if (plan === 'proai' && id === 'pro') { btn.disabled = true; btn.textContent = 'Đã có trong gói của bạn'; }
       else if (plan === id && !until) { btn.disabled = true; btn.textContent = 'Gói hiện tại của bạn'; } // the admin's test plan
       else if (!onSale) { btn.classList.add('is-soon'); btn.dataset.act = 'soon'; btn.textContent = 'Sắp mở bán'; }
-      else if (plan === id) btn.innerHTML = 'Gia hạn thêm ' + o.months + ' tháng' + ARROW;
+      else if (plan === id && t) btn.innerHTML = 'Gia hạn thêm ' + span(t.months) + ARROW;
       else btn.innerHTML = 'Chọn gói này' + ARROW;
     });
   }
@@ -372,7 +413,14 @@
     btn.addEventListener('click', function () {
       if (window.gtag) gtag('event', 'select_plan', { plan: btn.dataset.plan });
       if (btn.dataset.act === 'soon') { $('pr-ov-t').textContent = btn.dataset.plan + ': sắp mở bán'; openBox(soonOv, $('pr-ov-ok')); return; }
-      startPay(card.dataset.planId, btn.dataset.plan);
+      startPay(card.dataset.planId, btn.dataset.plan, picked[card.dataset.planId]);
+    });
+    // Picking a length repaints the card: its price, its saving and its button.
+    card.querySelector('.pr-terms').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.pr-term') : null;
+      if (!b) return;
+      picked[card.dataset.planId] = parseInt(b.dataset.months, 10);
+      Plan.isAdminCached().then(paint).then(function () { var on = card.querySelector('.pr-term[aria-pressed="true"]'); if (on) on.focus(); });
     });
   });
 
@@ -383,19 +431,19 @@
   }
   function fail(text) { $('pay-err').textContent = text; step('error'); }
 
-  function startPay(id, name) {
-    wanted = { id: id, name: name };
-    $('pay-t').textContent = 'Thanh toán ' + name;
+  function startPay(id, name, months) {
+    wanted = { id: id, name: name, months: months };
+    $('pay-t').textContent = 'Thanh toán ' + name + (months ? ' · ' + span(months) : '');
     openBox(payOv, $('pay-x'));
     if (!authIsLoggedIn()) { step('login'); return; }
     step('loading');
-    Plan.ask('/api/pay/order', { auth: true, body: { plan: id } }).then(function (r) {
+    Plan.ask('/api/pay/order', { auth: true, body: months ? { plan: id, months: months } : { plan: id } }).then(function (r) {
       if (r.status === 401) { step('login'); return; }
       if (!r.ok || !r.data.order) { fail(r.data.error || 'Chưa tạo được đơn. Thử lại sau ít phút.'); return; }
       showOrder(r.data.order);
     }).catch(function () { fail('Không kết nối được máy chủ thanh toán. Kiểm tra mạng rồi thử lại.'); });
   }
-  $('pay-retry').addEventListener('click', function () { if (wanted) startPay(wanted.id, wanted.name); });
+  $('pay-retry').addEventListener('click', function () { if (wanted) startPay(wanted.id, wanted.name, wanted.months); });
 
   function showOrder(o) {
     order = o;
