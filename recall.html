@@ -200,7 +200,7 @@
   var P = new URLSearchParams(location.search);
   var slug = (P.get('skill') || 'inferences').replace(/[^a-z-]/g, '');
   var set = Math.max(1, parseInt(P.get('set'), 10) || 1);
-  document.write('<script src="recall/docfreq.js"><\/script><script src="recall/' + slug + '_' + set + '.js"><\/script>');
+  document.write('<script src="recall/docfreq.js?v=2"><\/script><script src="recall/' + slug + '_' + set + '.js?v=2"><\/script>');
 })();
 </script>
 <script>
@@ -653,9 +653,9 @@ function passageHTML(q) {
   return `<div class="passage-text">${raw.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
 }
 </script>
-<script src="rwfixes.js?v=5"></script>
+<script src="rwfixes.js?v=6"></script>
 <script src="rwgraphs.js?v=1"></script>
-<script src="past.js?v=1"></script>
+<script src="past.js?v=2"></script>
 <script src="auth.js"></script>
 <script src="report.js"></script>
 </body>

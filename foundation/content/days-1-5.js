@@ -87,8 +87,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd1-bank-rw', kind: 'rw', title: 'Words in Context', ids: ['d529c1ad', '16f2d678', '4b8244ca', '0d402146', '83687083', 'dc234d74'], fallback: { skill: 'Words in Context' } },
-      { type: 'bank', id: 'd1-bank-m', kind: 'math', title: { en: 'Linear equations in one variable', vi: 'Phương trình bậc nhất một ẩn' }, ids: ['m0301', 'm0372', 'm0463', 'm0045', 'm0554'], fallback: { skill: 'Linear equations in one variable' } },
+      { type: 'bank', id: 'd1-bank-rw', kind: 'rw', title: 'Words in Context', ids: ['SL-WIC-20261221-171', 'SL-WIC-20261221-161', 'SL-WIC-20261221-166', 'SL-WIC-20261220-101', 'SL-WIC-20261219-28', 'SL-WIC-20261221-168'], fallback: { skill: 'Words in Context' } },
+      { type: 'bank', id: 'd1-bank-m', kind: 'math', title: { en: 'Linear equations in one variable', vi: 'Phương trình bậc nhất một ẩn' }, ids: ['SL-LEIOV-20261220-91', 'SL-LEIOV-20261220-96', 'SL-LEIOV-20261219-41', 'SL-LEIOV-20261220-92', 'SL-LEIOV-20261220-93'], fallback: { skill: 'Linear equations in one variable' } },
       { type: 'checklist', id: 'd1-check', items: [
         { en: 'I cover the choices and predict my own word before looking.', vi: 'Mình che đáp án và tự đoán từ trước khi nhìn.' },
         { en: 'I know the signal words for same and opposite direction.', vi: 'Mình nhận ra từ báo hiệu cùng chiều và ngược chiều.' },
@@ -179,8 +179,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd2-bank-rw', kind: 'rw', title: 'Transitions', ids: ['a064955f', '290a5d77', '1c36e3e1', '49ecf985', 'a773f069'], fallback: { skill: 'Transitions' } },
-      { type: 'bank', id: 'd2-bank-m', kind: 'math', title: { en: 'Linear functions', vi: 'Hàm số bậc nhất' }, ids: ['m0549', 'm0224', 'm0276', 'm0396', 'm0484'], fallback: { skill: 'Linear functions' } },
+      { type: 'bank', id: 'd2-bank-rw', kind: 'rw', title: 'Transitions', ids: ['SL-TR-20261220-141', 'SL-TR-20261220-136', 'SL-TR-20261220-126', 'SL-TR-20261220-143', 'SL-TR-20261220-142'], fallback: { skill: 'Transitions' } },
+      { type: 'bank', id: 'd2-bank-m', kind: 'math', title: { en: 'Linear functions', vi: 'Hàm số bậc nhất' }, ids: ['SL-LF-20261221-141', 'SL-LF-20261221-151', 'SL-LF-20261221-166', 'SL-LF-20261219-38', 'SL-LF-20261221-142'], fallback: { skill: 'Linear functions' } },
       { type: 'checklist', id: 'd2-check', items: [
         { en: 'I can name the six transition relationships.', vi: 'Mình gọi tên được sáu kiểu quan hệ của từ nối.' },
         { en: 'I use the twin rule to eliminate choices.', vi: 'Mình dùng quy tắc anh em sinh đôi để loại đáp án.' },
@@ -275,8 +275,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd3-bank-rw', kind: 'rw', title: 'Boundaries', ids: ['8b002b08', 'de55ec71', '26c8c88c', '486f03da', '96499989'], fallback: { skill: 'Boundaries' } },
-      { type: 'bank', id: 'd3-bank-m', kind: 'math', title: { en: 'Percentages', vi: 'Phần trăm' }, ids: ['m1241', 'm1187', 'm1410', 'm1429', 'm1411'], fallback: { skill: 'Percentages' } },
+      { type: 'bank', id: 'd3-bank-rw', kind: 'rw', title: 'Boundaries', ids: ['SL-BD-20261220-126', 'SL-BD-20261220-121', 'SL-BD-20261220-111', 'SL-BD-20261218-13', 'SL-BD-20261220-127'], fallback: { skill: 'Boundaries' } },
+      { type: 'bank', id: 'd3-bank-m', kind: 'math', title: { en: 'Percentages', vi: 'Phần trăm' }, ids: ['SL-PCT-20261221-166', 'SL-PCT-20261220-96', 'SL-PCT-20261220-66', 'SL-PCT-20261220-128', 'SL-PCT-20261221-167'], fallback: { skill: 'Percentages' } },
       { type: 'checklist', id: 'd3-check', items: [
         { en: 'I test whether each side is a complete sentence before choosing punctuation.', vi: 'Mình kiểm tra từng vế có phải câu hoàn chỉnh không trước khi chọn dấu câu.' },
         { en: 'I know a comma alone can never join two sentences.', vi: 'Mình biết một dấu phẩy đứng một mình không bao giờ nối được hai câu.' },
@@ -362,8 +362,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd4-bank-rw', kind: 'rw', title: 'Form, Structure, and Sense', ids: ['0aebdf5f', 'e38b3e4f', '77bf77cd', 'd47bb0a4', 'eee7536f', '5ad2a12c'], fallback: { skill: 'Form, Structure, and Sense' } },
-      { type: 'bank', id: 'd4-bank-m', kind: 'math', title: { en: 'Systems of linear equations', vi: 'Hệ phương trình bậc nhất' }, ids: ['m0172', 'm0159', 'm0578', 'm0181', 'm0367'], fallback: { skill: 'Systems of two linear equations in two variables' } },
+      { type: 'bank', id: 'd4-bank-rw', kind: 'rw', title: 'Form, Structure, and Sense', ids: ['SL-FSS-20261219-41', 'SL-FSS-20261219-42', 'SL-FSS-20261219-22', 'SL-FSS-20261219-21', 'SL-FSS-20261219-43', 'SL-FSS-20261219-23'], fallback: { skill: 'Form, Structure, and Sense' } },
+      { type: 'bank', id: 'd4-bank-m', kind: 'math', title: { en: 'Systems of linear equations', vi: 'Hệ phương trình bậc nhất' }, ids: ['SL-SLE-20261218-7', 'SL-SLE-20261218-6', 'SL-SLE-20261218-2', 'SL-SLE-20261218-8', 'SL-SLE-20261218-3'], fallback: { skill: 'Systems of two linear equations in two variables' } },
       { type: 'checklist', id: 'd4-check', items: [
         { en: 'I cross out “of …” phrases to find the real subject.', vi: 'Mình gạch bỏ cụm “of …” để tìm chủ ngữ thật.' },
         { en: 'I use Odd One Out to see what a grammar question tests, then confirm.', vi: 'Mình dùng Odd One Out để thấy câu ngữ pháp kiểm tra gì, rồi kiểm tra lại.' },
@@ -439,8 +439,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd5-bank-rw', kind: 'rw', title: 'Central Ideas and Details', ids: ['04bcb7a9', '40630cef', 'dc5edbf6', '0b696a0c', 'b633cc4f'], fallback: { skill: 'Central Ideas and Details' } },
-      { type: 'bank', id: 'd5-bank-m', kind: 'math', title: { en: 'Ratios, rates, and units', vi: 'Tỉ số, tốc độ và đơn vị' }, ids: ['m1179', 'm1393', 'm1238', 'm1361', 'm1252'], fallback: { skill: 'Ratios, rates, proportional relationships, and units' } },
+      { type: 'bank', id: 'd5-bank-rw', kind: 'rw', title: 'Central Ideas and Details', ids: ['SL-CIAD-20261220-52', 'SL-CIAD-20261219-11', 'SL-CIAD-20261219-16', 'SL-CIAD-20261220-53', 'SL-CIAD-20261221-157'], fallback: { skill: 'Central Ideas and Details' } },
+      { type: 'bank', id: 'd5-bank-m', kind: 'math', title: { en: 'Ratios, rates, and units', vi: 'Tỉ số, tốc độ và đơn vị' }, ids: ['SL-RRU-20261218-1', 'SL-RRU-20261220-126', 'SL-RRU-20261220-121', 'SL-RRU-20261220-127', 'SL-RRU-20261220-122'], fallback: { skill: 'Ratios, rates, proportional relationships, and units' } },
       { type: 'checklist', id: 'd5-check', items: [
         { en: 'I decode every sentence and join the lines into the main idea.', vi: 'Mình giải mã từng câu và ghép các dòng thành ý chính.' },
         { en: 'I can name the four wrong-answer types.', vi: 'Mình gọi tên được bốn kiểu đáp án sai.' },

@@ -242,7 +242,7 @@
   <link rel="stylesheet" href="exam.css?v=2" />
   <link rel="stylesheet" href="motion.css?v=1" />
   <script src="motion.js?v=1" defer></script>
-  <script src="math_render.js"></script>
+  <script src="math_render.js?v=2"></script>
 </head>
 <body class="exam">
 
@@ -626,14 +626,14 @@
 </div>
 
 <script src="https://www.desmos.com/api/v1.10/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
-<script src="questionbank.js"></script>
-<script src="math_modules.js"></script>
-<script src="math_text.js"></script>
-<script src="math_explain.js"></script>
-<script src="rworder.js"></script>
-<script src="rwfixes.js?v=5"></script>
+<script src="questionbank.js?v=2"></script>
+<script src="math_modules.js?v=2"></script>
+<script src="math_text.js?v=2"></script>
+<script src="math_explain.js?v=2"></script>
+<script src="rworder.js?v=2"></script>
+<script src="rwfixes.js?v=6"></script>
 <script src="rwgraphs.js?v=1"></script>
-<script src="past.js?v=1"></script>
+<script src="past.js?v=2"></script>
 <script>if (typeof QUESTION_BANK !== "undefined") for (const k in QUESTION_BANK) QUESTION_BANK[k].forEach(RWFix.apply);</script>
 <script src="exam.js?v=1"></script>
 <script>
@@ -675,9 +675,9 @@ const ADAPTIVE = params.get('mode') === 'adaptive';
 const fullTestLabel = ADAPTIVE ? `Adaptive Test ${fullTestNum}` : `Full-Length Test ${fullTestNum}`;
 const ROUTE_CUTOFF = 0.6; // share of Module 1 correct needed for the harder Module 2
 const DIFFICULTY_MIX = {
-  routing: { Easy: 0.33, Medium: 0.34, Hard: 0.33 },
-  harder:  { Easy: 0.10, Medium: 0.40, Hard: 0.50 },
-  easier:  { Easy: 0.50, Medium: 0.40, Hard: 0.10 },
+  routing: { Easy: 0.30, Medium: 0.35, Hard: 0.20, 'Extremely Hard': 0.15 },
+  harder:  { Easy: 0.10, Medium: 0.30, Hard: 0.35, 'Extremely Hard': 0.25 },
+  easier:  { Easy: 0.50, Medium: 0.40, Hard: 0.10, 'Extremely Hard': 0 },
 };
 const adaptiveRoute = { eng: null, math: null };   // 'harder' | 'easier' once Module 1 is done
 const module2Options = { eng: null, math: null };  // both Module 2 versions, built up front
@@ -754,7 +754,7 @@ function pickByMix(pool, need, quota, excludeIds) {
   }
   return out;
 }
-const DIFF_RANK = { Easy: 0, Medium: 1, Hard: 2 };
+const DIFF_RANK = { Easy: 0, Medium: 1, Hard: 2, 'Extremely Hard': 3 };
 const byDifficulty = (a, b) => (DIFF_RANK[a.difficulty] ?? 1) - (DIFF_RANK[b.difficulty] ?? 1);
 
 // ── Build random English module (27 questions, by question type) ──

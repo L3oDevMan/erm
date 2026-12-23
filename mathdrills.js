@@ -16,14 +16,14 @@
       'Evaluating statistical claims: observational studies and experiments']],
     ['Geometry and Trigonometry', ['Area and volume', 'Lines, angles, and triangles', 'Right triangles and trigonometry', 'Circles']]
   ];
-  var RANK = { easy: 0, medium: 1, hard: 2 };
+  var RANK = { easy: 0, medium: 1, hard: 2, 'extremely hard': 3 };
   function rank(q) { var r = RANK[String(q.difficulty || '').toLowerCase()]; return r == null ? 1 : r; }
   function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
   // One copy of each question (the Hard sets reuse ids), in a fixed order.
   var seen = {}, bySkill = {};
   Object.keys(MATH_MODULES).sort().forEach(function (k) {
-    if (!/^mathtest\d+_/.test(k)) return;
+    if (!/^(mathtest\d+_|mathpool$)/.test(k)) return;
     (MATH_MODULES[k] || []).forEach(function (q) {
       if (!q || seen[q.id]) return; seen[q.id] = 1;
       (bySkill[q.skill] = bySkill[q.skill] || []).push(q);

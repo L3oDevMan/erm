@@ -16,8 +16,8 @@
 
   // ── Config: paths are relative to the site root, where foundation.html lives ──
   var CFG = {
-    rwBank: ['questionbank.js', 'rwfixes.js?v=5'],
-    mathBank: ['math_modules.js', 'math_text.js', 'math_explain.js'],
+    rwBank: ['questionbank.js?v=2', 'rwfixes.js?v=6'],
+    mathBank: ['math_modules.js?v=2', 'math_text.js?v=2', 'math_explain.js?v=2'],
     desmos: 'https://www.desmos.com/api/v1.10/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6',
     mathImg: function (page) { return 'math_img/' + page + '.jpg'; },
     storeKey: 'sat-foundation-v1'
@@ -452,7 +452,7 @@
     });
     return mathIndex;
   }
-  var RANK = { Easy: 0, Medium: 1, Hard: 2 };
+  var RANK = { Easy: 0, Medium: 1, Hard: 2, 'Extremely Hard': 3 };
   function fill(found, ix, b, okFn) {
     if (found.length >= b.ids.length || !b.fallback) return found;
     var have = {}; found.forEach(function (q) { have[q.id] = 1; });

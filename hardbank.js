@@ -1,4 +1,4 @@
-/* Hard Question Bank: every question tagged "Hard" in the existing banks,
+/* Hard Question Bank: every question tagged "Hard" or "Extremely Hard" in the existing banks,
    split into fixed sets so a set number always means the same questions.
    Sets can be narrowed to one skill (e.g. "Transitions"); set numbers are then
    counted within that skill.
@@ -6,6 +6,7 @@
    Sources (already used by fulltest.html):
      QUESTION_BANK  (questionbank.js)  Reading & Writing, keyed "test01_1A" …
      MATH_MODULES   (math_modules.js)  Math, keyed "mathtest01_1A" …
+     (both also hold the questions that are in no practice test, under "rwpool" / "mathpool")
 
    Used by hard.html (the set list), test.html?test=hard and math.html?test=hard
    (both read ?module=N for the set number and an optional ?skill=…). */
@@ -15,7 +16,7 @@
   // A question whose graph was lost stays in the list when rwgraphs.js can load it from the server.
   function usable(q) { return window.RWGraphs ? RWGraphs.candidate(q) : !q.unusable; }
 
-  function isHard(q) { return q && String(q.difficulty || '').toLowerCase() === 'hard'; }
+  function isHard(q) { var d = q ? String(q.difficulty || '').toLowerCase() : ''; return d === 'hard' || d === 'extremely hard'; }
 
   // Walk every module in key order and keep the first copy of each question id.
   function collect(bank) {

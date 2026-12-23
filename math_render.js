@@ -2,6 +2,8 @@
 // fulltest.html. Math is LaTeX in \( \) / \[ \], typeset with KaTeX (loaded here, asynchronously, from katex/ on this site).
 // A question falls back to its image (math_img/<page>.jpg) when it has no MATH_TEXT entry, while KaTeX is still
 // loading, if KaTeX could not load, or if its text fails to typeset — so a student never sees raw LaTeX.
+// An entry marked noimg: true (the questions built by tools/build_bank.js) has no image: it is plain text, shown at once
+// and whatever KaTeX does, with no "View original" link.
 (function () {
   'use strict';
   var CDN = 'katex/'; // KaTeX 0.16.9, served from this site (katex/)
@@ -204,17 +206,26 @@
     // The text entry for a question (whether or not KaTeX is ready), or null.
     entry: entry,
     // The entry to render now: only once KaTeX is ready.
-    use: function (q) { return state === 'ready' ? entry(q) : null; },
+    use: function (q) { var e = entry(q); return e && (state === 'ready' || e.noimg) ? e : null; },
     // fn(page): page = null when KaTeX finished loading/failed, else the page that just fell back to its image.
     onChange: function (fn) { subs.push(fn); },
     stemHTML: function (e, page) { return stemHTML(e, page); },
     choiceHTML: function (c, page) { return choiceHTML(c, page); },
     origHTML: function (q) {
+      var e = entry(q); if (e && e.noimg) return ''; // no image to show
       return '<button type="button" class="mt-orig" onclick="MathText.openOriginal(' + esc(JSON.stringify('math_img/' + q.page + '.jpg')) + ',this)">View original</button>';
     },
     // Typeset the text parts inside root. False (and the page is marked to use its image) if anything failed.
     typeset: function (root, page) {
       var els = root.querySelectorAll('.mt-stem, .mt-ch'), ok = true;
+      var pe = typeof MATH_TEXT !== 'undefined' && Object.prototype.hasOwnProperty.call(MATH_TEXT, String(page)) ? MATH_TEXT[String(page)] : null;
+      if (pe && pe.noimg) { // plain text: typeset any math if KaTeX is there, and never fall back to an image
+        if (state === 'ready') try {
+          for (var n = 0; n < els.length; n++) window.renderMathInElement(els[n], {
+            delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+        } catch (e) {}
+        return true;
+      }
       try {
         for (var k = 0; k < els.length; k++) {
           window.renderMathInElement(els[k], {
@@ -231,6 +242,7 @@
     figFailed: function (img) {
       var p = img.getAttribute('data-mt-page');
       if (p == null || bad[p]) return;
+      if (typeof MATH_TEXT !== 'undefined' && MATH_TEXT[p] && MATH_TEXT[p].noimg) return;
       bad[p] = 1; console.warn('[math_render] figure failed for page ' + p + '; showing its image');
       notify(p);
     },

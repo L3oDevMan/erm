@@ -51,7 +51,7 @@
       // Recycles is hidden for now (copyright).
       group('practice', 'drill', 'Practice',
         a('index.html#drills', null, 'Topical Drills') +
-        a('index.html#recall', null, 'Active Recall') + a('index.html#hard', null, 'Hard Question Bank') + a('index.html#dojo', null, 'Desmos Dojo')) +
+        a('index.html#recall', null, 'Active Recall') + a('index.html#hard', null, 'Hard Question Bank')) +
       a('games.html', 'game', 'SAT Games', 'games.html') +
       group('you', 'weak', 'Your progress',
         a('weakness.html', null, 'Weakness Profile', 'weakness.html') + a('previous-scores.html', null, 'Previous Scores', 'previous-scores.html')) +
