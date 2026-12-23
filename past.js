@@ -40,7 +40,7 @@
 
   // The whole question bank was replaced on this date (tools/build_bank.js). Modules kept their names but hold new
   // questions, so a result from before it no longer marks one as done. (Old results stay in Previous Scores.)
-  var BANK_AT = '2026-12-23T00:00:00.000Z';
+  var BANK_AT = '2026-12-23T11:30:00.000Z';
   function find(sec, type, title) {
     if (!results) return null;
     var cut = (scr()[sec] || {}).at, best = null;
