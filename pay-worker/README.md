@@ -76,8 +76,9 @@ The price charged is the Worker's. If you change it here, the SATLab Pro page sh
 
 ### 4. The site
 
-`plan.js` expects the Worker at `https://satlab-pay.mrnoobyesyes.workers.dev` (the name
-`satlab-pay` on the same Cloudflare account as the account Worker). If its address is different,
+`plan.js` expects the Worker at `https://satlab-pay.satlaboratory.workers.dev`. That is where it runs
+since Dec 22, 2026: on its own Cloudflare account, not the account Worker's, so there is no `AUTH`
+service binding and it reaches the account Worker by its public address. If the Worker ever moves,
 change `PAY_API` at the top of `plan.js`.
 
 ### 5. Check before opening
