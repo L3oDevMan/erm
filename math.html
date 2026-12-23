@@ -411,7 +411,7 @@
 <script src="hardbank.js?v=2"></script>
 <script src="mathdrills.js?v=2"></script>
 <script src="past.js?v=2"></script>
-<script>if (new URLSearchParams(location.search).get('test') === 'dojo') document.write('<script src="desmosdojo.js?v=1"><\/script>');</script>
+<script>if (new URLSearchParams(location.search).get('test') === 'dojo') document.write('<script src="desmosdojo.js?v=1"><\/script><script src="dojobank.js?v=1"><\/script>');</script>
 <script src="exam.js?v=1"></script>
 <script src="coach.js?v=1"></script>
 <script>
@@ -437,7 +437,8 @@ const sectionTitle = HARD_MODE ? `Math: Hard Set ${modId}`
 const contextLabel = `Math · ${testLabel} · ${modWord} ${modId}`; // the Report form's context and the title's tooltip
 window.SATReportContext = () => ({ module: contextLabel });
 
-// Desmos Dojo: the set's questions from math_modules.js, and the method box shown before the explanation.
+// Desmos Dojo: the set's questions (dojobank.js adds them to MATH_MODULES for a Dojo set only), and the method box
+// shown before the explanation.
 function dojoQuestions() {
   if (!dojoSet) return [];
   const byId = {};

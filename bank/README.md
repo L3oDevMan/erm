@@ -24,5 +24,9 @@
 
 `build-report.json` lists what the build repaired and what it left out (and why).
 
+`corrections.json` lists questions to leave out, each with its reason (questions found faulty in a check). Add an id there, or fix the question in the export and take its id out.
+
 The number of practice tests is set in `tools/build_bank.js` (`RW_TESTS`, `MATH_TESTS`) and in the two lists in `index.html`.
 Questions that are in no practice test are still used by Topical Drills, the Hard Question Bank and full tests.
+
+Desmos Dojo is separate: its 62 questions are in `dojobank.js` (with pictures in `math_img/`), and `desmosdojo.js` holds the method and steps for each. `math.html` loads `dojobank.js` only for a Dojo set, so they appear nowhere else.

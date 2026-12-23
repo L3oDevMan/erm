@@ -2,6 +2,17 @@
  "source": "bank/satlab-questions.json",
  "read": 5000,
  "repaired": {
+  "word printed both in the text and in every choice, taken out of the text": [
+   "SL-BD-20261219-26",
+   "SL-BD-20261219-31",
+   "SL-BD-20261219-35",
+   "SL-BD-20261219-40",
+   "SL-BD-20261220-75",
+   "SL-BD-20261220-126",
+   "SL-BD-20261221-154",
+   "SL-BD-20261221-161",
+   "SL-BD-20261221-164"
+  ],
   "thousands comma removed from an accepted answer": [
    "SL-SSME-20261220-113",
    "SL-SSME-20261220-138",
@@ -23,6 +34,22 @@
   ]
  },
  "leftOut": [
+  {
+   "id": "SL-BD-20261220-57",
+   "why": "left out after the answer check: A comma before 'and' in a list is optional, so the choice without it is also Standard English"
+  },
+  {
+   "id": "SL-BD-20261220-62",
+   "why": "left out after the answer check: A comma before 'and' in a list is optional, so the choice without it is also Standard English"
+  },
+  {
+   "id": "SL-BD-20261220-67",
+   "why": "left out after the answer check: A comma before 'and' in a list is optional, so the choice without it is also Standard English"
+  },
+  {
+   "id": "SL-BD-20261220-72",
+   "why": "left out after the answer check: A comma before 'and' in a list is optional, so the choice without it is also Standard English"
+  },
   {
    "id": "SL-LF-20261220-56",
    "why": "same text as SL-LF-20261219-36"
@@ -120,6 +147,10 @@
    "why": "same text as SL-RTT-20261218-11"
   },
   {
+   "id": "SL-BD-20261220-107",
+   "why": "left out after the answer check: A comma before 'and' in a list is optional, so the choice without it is also Standard English"
+  },
+  {
    "id": "SL-LF-20261220-114",
    "why": "same text as SL-LF-20261220-87"
   },
@@ -137,18 +168,18 @@
   }
  ],
  "notes": [],
- "kept": 4972,
- "readingAndWriting": 1753,
+ "kept": 4967,
+ "readingAndWriting": 1748,
  "math": 3219,
  "rwTests": 8,
  "rwInTests": 864,
- "rwPool": 889,
+ "rwPool": 884,
  "mathTests": 15,
  "mathInTests": 1320,
  "mathPool": 1899,
  "byDifficulty": {
-  "Easy": 1413,
-  "Medium": 1564,
+  "Easy": 1409,
+  "Medium": 1563,
   "Hard": 997,
   "Extremely Hard": 998
  },
@@ -161,7 +192,7 @@
   "Cross-Text Connections": 175,
   "Rhetorical Synthesis": 175,
   "Transitions": 175,
-  "Boundaries": 174,
+  "Boundaries": 169,
   "Form, Structure, and Sense": 175,
   "Linear equations in one variable": 176,
   "Linear functions": 173,
@@ -305,18 +336,17 @@
    14
   ],
   "boundaries": [
+   16,
+   16,
+   16,
+   16,
    15,
    15,
    15,
    15,
    15,
    15,
-   14,
-   14,
-   14,
-   14,
-   14,
-   14
+   15
   ],
   "form-structure-and-sense": [
    15,
@@ -612,5 +642,5 @@
    15
   ]
  },
- "rwFiles": 152
+ "rwFiles": 151
 }

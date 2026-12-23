@@ -1,0 +1,10 @@
+{
+ "about": "Questions found faulty when a sample of 290 was solved without the answer key (Dec 23, 2026), and the same faults searched for in the whole file. tools/build_bank.js leaves these out.",
+ "drop": {
+  "SL-BD-20261220-57": "A comma before 'and' in a list is optional, so the choice without it is also Standard English",
+  "SL-BD-20261220-62": "A comma before 'and' in a list is optional, so the choice without it is also Standard English",
+  "SL-BD-20261220-67": "A comma before 'and' in a list is optional, so the choice without it is also Standard English",
+  "SL-BD-20261220-72": "A comma before 'and' in a list is optional, so the choice without it is also Standard English",
+  "SL-BD-20261220-107": "A comma before 'and' in a list is optional, so the choice without it is also Standard English"
+ }
+}

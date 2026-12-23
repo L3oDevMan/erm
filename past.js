@@ -44,7 +44,7 @@
   function find(sec, type, title) {
     if (!results) return null;
     var cut = (scr()[sec] || {}).at, best = null;
-    if (!cut || cut < BANK_AT) cut = BANK_AT;
+    if (sec !== 'dojo' && (!cut || cut < BANK_AT)) cut = BANK_AT; // Desmos Dojo kept its questions
     results.forEach(function (r) {
       if (r.title !== title || (type && r.type !== type)) return;
       if (cut && r.date && r.date < cut) return;

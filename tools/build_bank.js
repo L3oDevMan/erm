@@ -87,11 +87,17 @@ const raw = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 if (!Array.isArray(raw)) throw new Error('bank/satlab-questions.json must be one array of questions');
 report.read = raw.length;
 
+// bank/corrections.json: questions to leave out (found faulty in a check), each with its reason.
+const CORR = path.join(root, 'bank', 'corrections.json');
+const DROP = fs.existsSync(CORR) ? (JSON.parse(fs.readFileSync(CORR, 'utf8')).drop || {}) : {};
+const edgeWord = s => s.replace(/^[^\w']+|[^\w']+$/g, '').toLowerCase();
+
 const seenText = new Map(), seenId = new Set(), clean = [];
 raw.forEach(function (src, n) {
   const id = str(src.id);
   const fail = why => report.leftOut.push({ id: id || '(entry ' + (n + 1) + ')', why });
   if (!id || seenId.has(id)) return fail('no id, or the id is used twice');
+  if (DROP[id]) return fail('left out after the answer check: ' + DROP[id]);
   const code = ALIAS[src.topic_initials] || src.topic_initials;
   const kind = RW[code] ? 'rw' : MATH[code] ? 'math' : null;
   if (!kind) return fail('unknown topic "' + src.topic_initials + '"');
@@ -151,6 +157,20 @@ raw.forEach(function (src, n) {
     q.table = rows;
     if (passage.indexOf('[TABLE]') < 0 && stem.indexOf('[TABLE]') < 0) { passage = (passage ? passage + '\n' : '') + '[TABLE]'; bump('table had no place marked; shown after the text', id); }
   } else if (/\[TABLE\]/.test(passage + stem)) return fail('a table is marked but there is none');
+  // A blank whose choices all start (or all end) with the word the text already prints next to the blank would
+  // read that word twice ("on Mars ______ an ancient lake" with choices "Mars: an", …): take it out of the text.
+  if (q.choices) {
+    const m = /(\S+)(\s+)(_{3,})(\s*)(\S*)/.exec(passage);
+    const first = new Set(q.choices.map(c => edgeWord(c.split(/\s+/)[0]))), last = new Set(q.choices.map(c => edgeWord(c.split(/\s+/).pop())));
+    if (m) {
+      const b = first.size === 1 && edgeWord(m[1]).length > 1 && first.has(edgeWord(m[1]));
+      const a = last.size === 1 && edgeWord(m[5]).length > 1 && last.has(edgeWord(m[5])) && /^[\w'°]+$/.test(m[5]);
+      if (b || a) {
+        passage = passage.slice(0, m.index) + (b ? '' : m[1] + m[2]) + m[3] + (a ? '' : m[4] + m[5]) + passage.slice(m.index + m[0].length);
+        bump('word printed both in the text and in every choice, taken out of the text', id);
+      }
+    }
+  }
   q.passage = passage;
 
   seenId.add(id); seenText.set(textKey, id);
