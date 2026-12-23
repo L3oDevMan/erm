@@ -126,6 +126,26 @@
       .bl-rc-meta { gap: 14px 16px; }
       .bl-rc-acts .bl-btn { flex: 1 1 140px; }
     }
+    /* Motion, in the site's own vocabulary (motion.css has the curves and keyframes; without it nothing here moves) */
+    .bl-btn, .bl-table tbody tr { transition: translate var(--mo, 180ms) var(--mo-ease, ease), box-shadow var(--mo, 180ms) ease, border-color var(--mo, 180ms) ease, background-color var(--mo, 180ms) ease, color var(--mo, 180ms) ease; }
+    @media (prefers-reduced-motion: no-preference) {
+      /* the title, then each section, then each invoice row */
+      .bl-wrap > :is(.bl-title, .bl-sub, .bl-rule), .bl-sec, #bl-rows tr { animation: mo-rise var(--mo-slow) var(--mo-ease) backwards; }
+      .bl-wrap > .bl-sub { animation-delay: 40ms; }
+      .bl-wrap > .bl-rule { animation-delay: 80ms; }
+      .bl-sec:nth-of-type(2) { animation-delay: 60ms; }
+      .bl-sec:nth-of-type(3) { animation-delay: 120ms; }
+      #bl-rows tr:nth-child(2) { animation-delay: 40ms; }
+      #bl-rows tr:nth-child(3) { animation-delay: 80ms; }
+      #bl-rows tr:nth-child(n+4) { animation-delay: 120ms; }
+      .bl-pill.is-ok, .bl-pill.is-wait { animation: mo-pop .3s var(--mo-ease) .15s backwards; }
+      .bl-btn:active { box-shadow: 0 0 0 4px var(--band); }
+      .bl-btn.is-main:active { box-shadow: 0 0 0 4px var(--accent-soft); }
+      @media (hover: hover) {
+        .bl-btn:hover { translate: 0 -1px; }
+        .bl-table tbody tr:hover { background: var(--band); }
+      }
+    }
     /* Printing a receipt prints the receipt alone */
     @media print {
       body > *:not(#bl-ov) { display: none !important; }
@@ -136,7 +156,7 @@
   </style>
   <link rel="stylesheet" href="theme.css?v=9" />
   <link rel="stylesheet" href="motion.css?v=1" />
-  <script src="motion.js?v=1" defer></script>
+  <script src="motion.js?v=2" defer></script>
   <script src="sidebar.js?v=16"></script>
   <script src="kbd.js"></script>
 </head>

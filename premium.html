@@ -162,6 +162,37 @@
     @keyframes pay-step { from { opacity: 0; translate: 0 6px; } }
     @keyframes pay-sheet { from { translate: 0 28px; opacity: 0; } }
 
+    /* Motion, in the site's own vocabulary. motion.css has the curves and the keyframes (mo-rise, mo-bump, mo-pop),
+       so without that file nothing below moves, and people who ask for less motion get none of it. */
+    .pr-card, .pr-term, .pay-copy, .pay-x { transition: translate var(--mo, 180ms) var(--mo-ease, ease), box-shadow var(--mo, 180ms) ease, border-color var(--mo, 180ms) ease, background-color var(--mo, 180ms) ease, color var(--mo, 180ms) ease; }
+    .pr-cta span[aria-hidden] { display: inline-block; transition: translate var(--mo, 180ms) var(--mo-ease, ease); }
+    @media (prefers-reduced-motion: no-preference) {
+      /* the title block comes in line by line, ahead of the cards */
+      .pr-head > * { animation: mo-rise var(--mo-slow) var(--mo-ease) backwards; }
+      .pr-head > :nth-child(2) { animation-delay: 40ms; }
+      .pr-head > :nth-child(3) { animation-delay: 80ms; }
+      .pr-head > :nth-child(n+4) { animation-delay: 120ms; }
+      /* picking a length: the option bumps, and the price steps in line by line */
+      .pr-term[aria-pressed="true"] { animation: mo-bump .36s var(--mo-ease); }
+      .pr-price.is-swap > :not(.pr-terms) { animation: mo-rise .28s var(--mo-ease) backwards; }
+      .pr-price.is-swap > .pr-now { animation-delay: 40ms; }
+      .pr-price.is-swap > .pr-once { animation-delay: 80ms; }
+      /* the payment box: the details to copy follow each other in, the QR pops, a copied button bumps */
+      [data-step="pay"].on .pay-row { animation: mo-rise var(--mo-slow) var(--mo-ease) backwards; }
+      [data-step="pay"].on .pay-row:nth-child(2) { animation-delay: 40ms; }
+      [data-step="pay"].on .pay-row:nth-child(3) { animation-delay: 80ms; }
+      [data-step="pay"].on .pay-row:nth-child(4) { animation-delay: 120ms; }
+      [data-step="pay"].on .pay-row:nth-child(5) { animation-delay: 160ms; }
+      [data-step="pay"].on .pay-qr { animation: mo-pop .32s var(--mo-ease) 80ms backwards; }
+      .pay-copy.is-done { animation: mo-bump .36s var(--mo-ease); }
+      @media (hover: hover) {
+        /* cards lift like the home page's cards, the button's arrow leads the way */
+        .pr-card:hover { translate: 0 -3px; box-shadow: var(--shadow-md); }
+        .pr-cta:hover:not(:disabled) span[aria-hidden] { translate: 3px 0; }
+        .pay-copy:hover, .pay-x:hover { translate: 0 -1px; }
+      }
+    }
+
     @media (max-width: 900px) {
       .site-header { padding: 0 1rem; }
       .breadcrumb { display: none; }
@@ -189,7 +220,7 @@
   </style>
   <link rel="stylesheet" href="theme.css?v=9" />
   <link rel="stylesheet" href="motion.css?v=1" />
-  <script src="motion.js?v=1" defer></script>
+  <script src="motion.js?v=2" defer></script>
   <script src="sidebar.js?v=16"></script>
   <script src="kbd.js"></script>
 </head>
@@ -364,10 +395,16 @@
     picked[id] = t.months;
     var box = card.querySelector('.pr-terms'), was = card.querySelector('.pr-was'), now = card.querySelector('.pr-now');
     box.hidden = list.length < 2;
-    box.innerHTML = list.map(function (x) {
-      var save = saving(o, x);
-      return '<button class="pr-term" type="button" data-months="' + x.months + '" aria-pressed="' + (x.months === t.months) + '">' + span(x.months) + (save ? ' <span class="pr-term-tag">' + save.tag + '</span>' : '') + '</button>';
-    }).join('');
+    // The buttons are drawn again only when the lengths or prices change; a pick just moves the pressed mark,
+    // so the option that was picked is the one that moves.
+    var key = list.map(function (x) { return x.months + ':' + x.amount; }).join(',');
+    if (box.dataset.key !== key) {
+      box.dataset.key = key;
+      box.innerHTML = list.map(function (x) {
+        var save = saving(o, x);
+        return '<button class="pr-term" type="button" data-months="' + x.months + '" aria-pressed="' + (x.months === t.months) + '">' + span(x.months) + (save ? ' <span class="pr-term-tag">' + save.tag + '</span>' : '') + '</button>';
+      }).join('');
+    } else Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', String(parseInt(b.dataset.months, 10) === t.months)); });
     var save = saving(o, t);
     if (t.months === 1 && String(t.amount) === card._month) { was.hidden = false; was.innerHTML = card._was; } // the launch price the page was written with
     else if (save) { was.hidden = false; was.innerHTML = '<s>' + money(save.full) + '</s><span class="pr-off">' + save.text + '</span>'; }
@@ -448,8 +485,13 @@
     card.querySelector('.pr-terms').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.pr-term') : null;
       if (!b) return;
+      if (b.getAttribute('aria-pressed') === 'true') return;
       picked[card.dataset.planId] = parseInt(b.dataset.months, 10);
-      Plan.isAdminCached().then(paint).then(function () { var on = card.querySelector('.pr-term[aria-pressed="true"]'); if (on) on.focus(); });
+      Plan.isAdminCached().then(paint).then(function () {
+        var on = card.querySelector('.pr-term[aria-pressed="true"]'), price = card.querySelector('.pr-price');
+        if (on) on.focus();
+        price.classList.remove('is-swap'); void price.offsetWidth; price.classList.add('is-swap'); // the new price steps in
+      });
     });
   });
 
