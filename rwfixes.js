@@ -76,6 +76,7 @@
   }
   function apply(q) {
     if (!q || q.__rwfixed) return q;
+    if (/^SL-/.test(String(q.id))) return q; // the team's own questions (tools/build_bank.js) are clean: the repairs below are for the old transcribed bank
     if (PATCH[q.id]) PATCH[q.id](q);
     goal(q);
     // Command of Evidence: table titles were read as underlined text. Nothing is underlined in these questions.
@@ -95,12 +96,13 @@
     try { Object.defineProperty(q, '__rwfixed', { value: true }); } catch (e) {}
     return q;
   }
-  // The question server's copy of a module is older than the site's (tables, underlines); rw/<key>.js holds the
-  // repaired text. load(key) writes its script tag (call while the page is still loading); overlay() lays it on.
+  // rw/<key>.js holds one practice module or drill set (questions and answers; built by tools/build_bank.js).
+  // load(key) writes its script tag (call while the page is still loading). overlay() is from when the questions
+  // came from the question server and this file only repaired their text; nothing calls it now.
   var FIELDS = ['domain', 'skill', 'difficulty', 'context', 'passage', 'passage_lines', 'question', 'choices', 'underline', 'underline_segments'];
   function load(key) {
     if (typeof document === 'undefined' || !/^[a-z0-9-]+_[0-9A-Za-z]+$/.test(key || '')) return;
-    document.write('<script src="rw/' + key + '.js?v=1"><\/script>');
+    document.write('<script src="rw/' + key + '.js?v=2"><\/script>');
   }
   function overlay(qs, key) {
     var local = (typeof window !== 'undefined' && window.RW_DISPLAY && window.RW_DISPLAY[key]) || [];

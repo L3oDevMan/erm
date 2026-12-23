@@ -213,8 +213,8 @@
   </div>
 </div>
 
-<script src="rwfixes.js?v=5"></script>
-<script src="past.js?v=1"></script>
+<script src="rwfixes.js?v=6"></script>
+<script src="past.js?v=2"></script>
 <script>(function(){ var p = new URLSearchParams(location.search); RWFix.load((p.get('topic') || 'words-in-context') + '_' + (p.get('module') || '1')); })();</script>
 <script src="exam.js?v=1"></script>
 <script src="coach.js?v=1"></script>
@@ -257,22 +257,14 @@ const sectionTitle = `Topical Drill: ${skillLabel} · ${setName}`;
 const contextLabel = `Topical Drill · ${skillLabel} · ${setName}`; // shown to the Report form and as the title's tooltip
 window.SATReportContext = () => ({ module: contextLabel });
 
-// ── Load questions from the API (no answers included) ───────────
+// ── Load the questions (from this site's own files) ─────────────
 async function initTest() {
   // Free plan (plan.js): the first 3 modules of each skill only.
   if (window.Plan && Plan.drillLocked(moduleNum)) { Plan.showLocked(document.getElementById('loading-screen'), 'index.html#drills'); return; }
-  let rawQuestions;
-  try {
-    const res = await fetch(`${API_BASE}/api/module?bank=${encodeURIComponent(moduleKey)}`);
-    if (!res.ok) throw new Error('Bad response');
-    rawQuestions = await res.json();
-  } catch (e) {
-    document.getElementById('loading-screen').innerHTML =
-      '<div class="loading-error">Couldn\'t reach the question server. Check your internet connection and try again.</div>';
-    return;
-  }
-
-  if (rawQuestions && window.RWFix) RWFix.overlay(rawQuestions, moduleKey); // the site's repaired text (rw/)
+  // Drill sets come with the site: rw/<set key>.js (built by tools/build_bank.js, loaded above by RWFix.load),
+  // answers included, so a set is graded in the browser.
+  const site = window.RW_DISPLAY && window.RW_DISPLAY[moduleKey];
+  let rawQuestions = Array.isArray(site) ? JSON.parse(JSON.stringify(site)).filter(q => q && typeof q.answer === 'number') : [];
   if (rawQuestions && window.RWFix) rawQuestions.forEach(RWFix.apply); // repairs (missing choice D, lost apostrophes)
   if (!rawQuestions || rawQuestions.length === 0) {
     document.getElementById('loading-screen').innerHTML =
@@ -769,27 +761,8 @@ async function checkAnswer(qi) {
   const q = QUESTIONS[qi];
   const picked = answers[qi];
   const focus = document.activeElement && document.activeElement.id === 'btn-check';
-  let r = null;
-  {
-    // Grade just this question with the same stateless endpoint the final Submit uses.
-    checkPending[qi] = true; checkFailed[qi] = false;
-    refreshCheck(qi);
-    try {
-      const res = await fetch(`${API_BASE}/api/submit-module`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bank: moduleKey, answers: { [q.id]: picked } })
-      });
-      if (!res.ok) throw new Error('Check failed: ' + res.status);
-      const data = await res.json();
-      const entry = data && Array.isArray(data.review) ? data.review.find(x => String(x.id) === String(q.id)) : null;
-      if (!entry || typeof entry.correctAnswer !== 'number') throw new Error('Bad check response');
-      r = { status: entry.correctAnswer === picked ? 'correct' : 'incorrect', rationale: entry.rationale || '', correctAnswer: entry.correctAnswer };
-    } catch (e) { r = null; }
-    checkPending[qi] = false;
-    if (submitted) return; // the final Submit finished meanwhile; its results take over
-    if (!r) { checkFailed[qi] = true; refreshCheck(qi, focus); return; } // stays unlocked
-  }
+  // The set carries its answers (rw/<set key>.js), so one question is graded here, like the final Submit.
+  const r = { status: picked === q.answer ? 'correct' : 'incorrect', rationale: q.rationale || '', correctAnswer: q.answer };
   checkedResults[qi] = r;
   refreshCheck(qi, focus);
 }
@@ -837,6 +810,19 @@ function closeOverlay(id) {
 // it saves to your account if you're logged in, or to this device
 // only if you're not (same as before).
 
+// Grade the set in the browser (the same result shape the question server used to send).
+function gradeLocally(answerMap) {
+  const stats = { correct: 0, incorrect: 0, unanswered: 0 };
+  const review = QUESTIONS.map(q => {
+    const picked = answerMap[q.id];
+    const status = picked === undefined || picked === null ? 'unanswered' : picked === q.answer ? 'correct' : 'incorrect';
+    stats[status]++;
+    return { id: q.id, status, rationale: q.rationale || '', correctAnswer: q.answer };
+  });
+  const total = QUESTIONS.length;
+  return { correct: stats.correct, total, pct: total ? Math.round(stats.correct / total * 100) : 0, stats, review };
+}
+
 async function submitTest() {
   if (submitted) return; // graded and saved once (also stops a double-click from saving twice)
   submitted = true;
@@ -846,22 +832,7 @@ async function submitTest() {
   const answerMap = {};
   QUESTIONS.forEach((q, i) => { if (answers[i] !== null) answerMap[q.id] = answers[i]; });
 
-  let result;
-  try {
-    const res = await fetch(`${API_BASE}/api/submit-module`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bank: moduleKey, answers: answerMap })
-    });
-    if (!res.ok) throw new Error('Grading failed: ' + res.status);
-    result = await res.json();
-    if (!result || !Array.isArray(result.review)) throw new Error('Bad grading response');
-  } catch (e) {
-    alert("Couldn't reach the grading server. Check your internet connection and try Submit again.");
-    submitted = false;
-    if (timerSecs > 0) startTimer(); // the clock was stopped above; keep it running while they retry
-    return;
-  }
+  const result = gradeLocally(answerMap);
 
   const { correct, total: totalQ, pct, stats, review: serverReview } = result;
 
@@ -876,7 +847,7 @@ async function submitTest() {
   submittedResults = reviewById; // so renderQuestion can show correct answers + rationale below
 
   // Difficulty breakdown (drills are single-skill, so difficulty is the useful split)
-  const diffs = ['Easy', 'Medium', 'Hard'];
+  const diffs = ['Easy', 'Medium', 'Hard', 'Extremely Hard'];
   let domHtml = '';
   const domainData = [];
   for (const d of diffs) {

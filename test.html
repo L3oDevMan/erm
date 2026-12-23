@@ -210,15 +210,15 @@
 </div>
 
 <script>
-// The 4 MB question bank is only needed for Hard Question Bank sets; practice modules come from the server
-// and Recycles from recyclebank.js. Written in during parsing so it still loads before the scripts below.
-if (new URLSearchParams(location.search).get('test') === 'hard') document.write('<script src="questionbank.js"><\/script>');
+// The whole question bank (about 3 MB) is only needed for Hard Question Bank sets; a practice module is one small
+// file, rw/<module key>.js, loaded below by RWFix.load. Written in during parsing so it still loads before the scripts below.
+if (new URLSearchParams(location.search).get('test') === 'hard') document.write('<script src="questionbank.js?v=2"><\/script>');
 </script>
 <script src="rwgraphs.js?v=1"></script>
-<script src="past.js?v=1"></script>
-<script src="hardbank.js"></script>
-<script src="rworder.js"></script>
-<script src="rwfixes.js?v=5"></script>
+<script src="past.js?v=2"></script>
+<script src="hardbank.js?v=2"></script>
+<script src="rworder.js?v=2"></script>
+<script src="rwfixes.js?v=6"></script>
 <script>(function(){ var p = new URLSearchParams(location.search); RWFix.load((p.get('test') || 'test01') + '_' + (p.get('module') || '1A')); })();</script>
 <script src="exam.js?v=1"></script>
 <script src="coach.js?v=1"></script>
@@ -232,14 +232,14 @@ const label    = params.get('label')  || 'Practice Test 1';
 const moduleId = params.get('module') || '1A';
 
 const moduleKey = `${testId}_${moduleId}`;
-// Hard Question Bank sets (test=hard) are built locally from questionbank.js by hardbank.js —
-// the question server doesn't know about them, so they're loaded and graded in the browser.
+// Hard Question Bank sets (test=hard) are built from questionbank.js by hardbank.js. Like every other set,
+// they are loaded from this site and graded in the browser.
 const HARD_MODE = testId === 'hard';
 const hardSkill = params.get('skill') || '';
 // Recycles sets (test=recycles&module=<group key|all>) are hidden for now (copyright): recyclebank.js isn't loaded,
 // so the page says the set isn't available.
 const RECYCLE_MODE = testId === 'recycles';
-const LOCAL_MODE = HARD_MODE || RECYCLE_MODE;
+const LOCAL_MODE = true; // every set, practice modules included, is loaded from this site and graded in the browser
 const modWord   = HARD_MODE ? 'Set' : 'Module';
 const setName   = RECYCLE_MODE && window.RecycleBank ? RecycleBank.name(moduleId) : `${modWord} ${moduleId}`;
 let QUESTIONS = [];
@@ -273,7 +273,7 @@ const sectionTitle = HARD_MODE ? `Reading and Writing: Hard ${setName}`
 const contextLabel = `Writing · ${label} · ${setName}`; // shown to the Report form and as the title's tooltip
 window.SATReportContext = () => ({ module: contextLabel });
 
-// ── Load questions from the API (no answers included) ───────────
+// ── Load the questions (from this site's own files) ─────────────
 async function initTest() {
   // Free plan (plan.js): Practice Tests 1–5 only.
   const lockN = /^test(\d+)$/.exec(testId);
@@ -292,17 +292,12 @@ async function initTest() {
     if (!window.RecycleBank) { document.getElementById('loading-screen').innerHTML = '<div class="loading-error">Recycles isn’t available right now.</div>'; return; }
     rawQuestions = window.RecycleBank ? RecycleBank.set(moduleId) : [];
     if (rawQuestions.length) timerSecs = Math.max(60, Math.round(rawQuestions.length * 32 / 27) * 60);
-  } else try {
-    const res = await fetch(`${API_BASE}/api/module?bank=${encodeURIComponent(moduleKey)}`);
-    if (!res.ok) throw new Error('Bad response');
-    rawQuestions = await res.json();
-  } catch (e) {
-    document.getElementById('loading-screen').innerHTML =
-      '<div class="loading-error">Couldn\'t reach the question server. Check your internet connection and try again.</div>';
-    return;
+  } else {
+    // Practice modules come with the site: rw/<module key>.js (built by tools/build_bank.js, loaded above by RWFix.load).
+    const site = window.RW_DISPLAY && window.RW_DISPLAY[moduleKey];
+    rawQuestions = Array.isArray(site) ? JSON.parse(JSON.stringify(site)).filter(q => q && typeof q.answer === 'number') : [];
   }
 
-  if (rawQuestions && window.RWFix && !HARD_MODE && !RECYCLE_MODE) RWFix.overlay(rawQuestions, moduleKey); // the site's repaired text (rw/)
   if (rawQuestions && window.RWFix) rawQuestions.forEach(RWFix.apply); // repairs (missing choice D, lost apostrophes)
   if (!rawQuestions || rawQuestions.length === 0) {
     document.getElementById('loading-screen').innerHTML =

@@ -72,8 +72,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd6-bank-rw', kind: 'rw', title: 'Rhetorical Synthesis', ids: ['54f29331', 'd2b52c50', '8b2636ee', 'bc930940', '25a197dd'], fallback: { skill: 'Rhetorical Synthesis' } },
-      { type: 'bank', id: 'd6-bank-m', kind: 'math', title: { en: 'Equivalent expressions', vi: 'Biểu thức tương đương' }, ids: ['m1090', 'm1044', 'm1063', 'm1038', 'm1087'], fallback: { skill: 'Equivalent expressions' } },
+      { type: 'bank', id: 'd6-bank-rw', kind: 'rw', title: 'Rhetorical Synthesis', ids: ['SL-RS-20261220-62', 'SL-RS-20261220-91', 'SL-RS-20261220-81', 'SL-RS-20261220-78', 'SL-RS-20261220-88'], fallback: { skill: 'Rhetorical Synthesis' } },
+      { type: 'bank', id: 'd6-bank-m', kind: 'math', title: { en: 'Equivalent expressions', vi: 'Biểu thức tương đương' }, ids: ['SL-EE-20261221-141', 'SL-EE-20261221-151', 'SL-EE-20261221-146', 'SL-EE-20261221-142', 'SL-EE-20261221-143'], fallback: { skill: 'Equivalent expressions' } },
       { type: 'checklist', id: 'd6-check', items: [
         { en: 'I read the goal before the notes and match choices to the goal only.', vi: 'Mình đọc mục tiêu trước ghi chú và chỉ đối chiếu đáp án với mục tiêu.' },
         { en: 'I can distribute, factor and multiply binomials.', vi: 'Mình biết phân phối, phân tích nhân tử và nhân hai nhị thức.' },
@@ -150,8 +150,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd7-bank-rw', kind: 'rw', title: 'Command of Evidence', ids: ['7fdba7ad', '0021d326', '0fc0a773', '73c091d2', 'c384987b'], fallback: { skill: 'Command of Evidence' } },
-      { type: 'bank', id: 'd7-bank-m', kind: 'math', title: { en: 'Data and probability', vi: 'Thống kê và xác suất' }, ids: ['m1099', 'm1275', 'm1322', 'm1430', 'm1231'], fallback: { skill: 'One-variable data: distributions and measures of center and spread' } },
+      { type: 'bank', id: 'd7-bank-rw', kind: 'rw', title: 'Command of Evidence', ids: ['SL-COE-20261220-101', 'SL-COE-20261219-26', 'SL-COE-20261220-111', 'SL-COE-20261220-103', 'SL-COE-20261220-113'], fallback: { skill: 'Command of Evidence' } },
+      { type: 'bank', id: 'd7-bank-m', kind: 'math', title: { en: 'Data and probability', vi: 'Thống kê và xác suất' }, ids: ['SL-OVD-20261221-166', 'SL-PROB-20261220-136', 'SL-OVD-20261221-161', 'SL-OVD-20261221-163', 'SL-PROB-20261220-138'], fallback: { skill: 'One-variable data: distributions and measures of center and spread' } },
       { type: 'checklist', id: 'd7-check', items: [
         { en: 'I find the exact claim before looking at evidence.', vi: 'Mình tìm đúng nhận định trước khi xem bằng chứng.' },
         { en: 'I read title, labels and units before any number.', vi: 'Mình đọc tiêu đề, nhãn và đơn vị trước mọi con số.' },
@@ -229,8 +229,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd8-bank-rw', kind: 'rw', title: 'Inferences', ids: ['25893fc7', '72cbdbc6', 'eca09a92', 'fc1259dd', 'ead0fd9b'], fallback: { skill: 'Inferences' } },
-      { type: 'bank', id: 'd8-bank-m', kind: 'math', title: { en: 'Nonlinear functions', vi: 'Hàm số phi tuyến' }, ids: ['m0719', 'm1077', 'm0804', 'm0620', 'm0826'], fallback: { skill: 'Nonlinear functions' } },
+      { type: 'bank', id: 'd8-bank-rw', kind: 'rw', title: 'Inferences', ids: ['SL-INF-20261219-31', 'SL-INF-20261219-32', 'SL-INF-20261219-22', 'SL-INF-20261219-33', 'SL-INF-20261219-23'], fallback: { skill: 'Inferences' } },
+      { type: 'bank', id: 'd8-bank-m', kind: 'math', title: { en: 'Nonlinear functions', vi: 'Hàm số phi tuyến' }, ids: ['SL-NLF-20261219-12', 'SL-NLF-20261219-11', 'SL-NLF-20261219-26', 'SL-NLF-20261219-18', 'SL-NLF-20261219-13'], fallback: { skill: 'Nonlinear functions' } },
       { type: 'checklist', id: 'd8-check', items: [
         { en: 'I build a chain of “roughly” lines and predict the missing link.', vi: 'Mình nối các dòng “đại khái là” thành chuỗi và đoán mắt xích còn thiếu.' },
         { en: 'I can read the vertex, zeros or y-intercept from the right form.', vi: 'Mình đọc được đỉnh, nghiệm hoặc tung độ gốc từ đúng dạng của hàm.' },
@@ -302,8 +302,8 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
     ] },
 
     { key: 'practice', kind: 'practice', kicker: { en: 'Real questions', vi: 'Câu hỏi thật' }, title: { en: 'Practice from the SATLab bank', vi: 'Luyện tập với ngân hàng SATLab' }, blocks: [
-      { type: 'bank', id: 'd9-bank-rw', kind: 'rw', title: { en: 'Structure, purpose and cross-text', vi: 'Cấu trúc, mục đích và cross-text' }, ids: ['9c759a09', 'e5ca7687', '40270820', '56ec23a0', '8d802289'], fallback: { skill: 'Text Structure and Purpose' } },
-      { type: 'bank', id: 'd9-bank-m', kind: 'math', title: { en: 'Geometry', vi: 'Hình học' }, ids: ['m1600', 'm1593', 'm1686', 'm1750', 'm1717'], fallback: { skill: 'Area and volume' } },
+      { type: 'bank', id: 'd9-bank-rw', kind: 'rw', title: { en: 'Structure, purpose and cross-text', vi: 'Cấu trúc, mục đích và cross-text' }, ids: ['SL-TSAP-20261219-46', 'SL-CTC-20261220-111', 'SL-TSAP-20261219-47', 'SL-TSAP-20261220-132', 'SL-CTC-20261220-118'], fallback: { skill: 'Text Structure and Purpose' } },
+      { type: 'bank', id: 'd9-bank-m', kind: 'math', title: { en: 'Geometry', vi: 'Hình học' }, ids: ['SL-AV-20261219-42', 'SL-LAT-20261218-6', 'SL-AV-20261219-41', 'SL-AV-20261220-132', 'SL-LAT-20261218-8'], fallback: { skill: 'Area and volume' } },
       { type: 'checklist', id: 'd9-check', items: [
         { en: 'I name each sentence’s job, not just its content.', vi: 'Mình gọi tên nhiệm vụ của từng câu, không chỉ nội dung.' },
         { en: 'I answer cross-text questions from Text 2’s point of view.', vi: 'Mình trả lời câu cross-text từ góc nhìn của Đoạn 2.' },
@@ -343,7 +343,7 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
         stem: { en: 'You have 6 minutes left in a Reading & Writing module and 8 questions untouched, including 3 transitions and 2 boundaries questions at the end. What is the best plan?', vi: 'Bạn còn 6 phút trong một module Reading & Writing và 8 câu chưa làm, trong đó có 3 câu từ nối và 2 câu dấu câu ở cuối. Kế hoạch tốt nhất là gì?' },
         choices: [{ en: 'Do the questions in order, slowly and carefully', vi: 'Làm theo thứ tự, chậm và cẩn thận' }, { en: 'Jump to the quick grammar and transition questions first, return to the rest, and guess on anything left before time runs out', vi: 'Nhảy đến các câu ngữ pháp và từ nối làm nhanh trước, quay lại các câu còn lại, và đoán những câu chưa kịp làm trước khi hết giờ' }, { en: 'Leave the hardest ones blank', vi: 'Bỏ trống những câu khó nhất' }, { en: 'Spend all 6 minutes on the hardest question', vi: 'Dành cả 6 phút cho câu khó nhất' }], answer: 1,
         explain: { en: 'Collect the fast points first, then never leave a blank.', vi: 'Gom điểm dễ trước, và không bao giờ để trống.' } },
-      { type: 'bank', id: 'd10-bank-rw', kind: 'rw', title: { en: 'Mixed review (medium)', vi: 'Ôn tập tổng hợp (mức trung bình)' }, ids: ['dc234d74', '11df9b99', '2b512e65', '684b8bd2', 'b7d51f84', '25fc2534'] }
+      { type: 'bank', id: 'd10-bank-rw', kind: 'rw', title: { en: 'Mixed review (medium)', vi: 'Ôn tập tổng hợp (mức trung bình)' }, ids: ['SL-WIC-20261219-28', 'SL-TR-20261220-143', 'SL-BD-20261218-13', 'SL-FSS-20261219-43', 'SL-CIAD-20261220-53', 'SL-INF-20261219-33'] }
     ] },
 
     { key: 'math', kind: 'math', kicker: { en: 'Math · Geometry and Trigonometry', vi: 'Math · Geometry and Trigonometry' }, title: { en: 'Right Triangles, Trigonometry, and Circles', vi: 'Tam giác vuông, lượng giác và đường tròn' }, blocks: [
@@ -358,7 +358,7 @@ window.FOUNDATION_DAYS = (window.FOUNDATION_DAYS || []).concat([
         explain: { en: 'Flip the signs inside the parentheses: \\((4, -1)\\). The radius is \\(\\sqrt{49} = 7\\), not 49.', vi: 'Đổi dấu các số trong ngoặc: \\((4, -1)\\). Bán kính là \\(\\sqrt{49} = 7\\), không phải 49.' } },
       { type: 'spr', id: 'd10-m-3', stem: 'In a 30°-60°-90° triangle, the side opposite the 30° angle has length 5. What is the length of the hypotenuse?', accept: ['10'],
         explain: { en: 'The hypotenuse is twice the shortest side: \\(2 \\times 5 = 10\\).', vi: 'Cạnh huyền gấp đôi cạnh ngắn nhất: \\(2 \\times 5 = 10\\).' } },
-      { type: 'bank', id: 'd10-bank-m', kind: 'math', title: { en: 'Trigonometry and circles', vi: 'Lượng giác và đường tròn' }, ids: ['m1533', 'm1649', 'm1573', 'm1565', 'm1607'], fallback: { skill: 'Circles' } }
+      { type: 'bank', id: 'd10-bank-m', kind: 'math', title: { en: 'Trigonometry and circles', vi: 'Lượng giác và đường tròn' }, ids: ['SL-RTT-20261220-111', 'SL-CIR-20261219-46', 'SL-RTT-20261220-101', 'SL-RTT-20261221-148', 'SL-CIR-20261220-73'], fallback: { skill: 'Circles' } }
     ] },
 
     { key: 'side', kind: 'side', kicker: { en: 'Side quest', vi: 'Nhiệm vụ phụ' }, title: { en: 'Pacing decisions', vi: 'Quyết định về thời gian' }, blocks: [

@@ -12,7 +12,7 @@
     'Central Ideas and Details', 'Command of Evidence', 'Command of Evidence (quantitative)', 'Inferences',
     'Boundaries', 'Form, Structure, and Sense', 'Transitions', 'Rhetorical Synthesis'];
   var DOMAINS = ['Craft and Structure', 'Information and Ideas', 'Standard English', 'Expression of Ideas'];
-  var DIFF = { Easy: 0, Medium: 1, Hard: 2 };
+  var DIFF = { Easy: 0, Medium: 1, Hard: 2, 'Extremely Hard': 3 };
   function quantitative(q) {
     var lines = q.passage_lines || [];
     for (var i = 0; i < lines.length; i++) if (lines[i] && lines[i].type === 'table') return true;

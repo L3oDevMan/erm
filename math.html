@@ -183,7 +183,7 @@
   <link rel="stylesheet" href="exam.css?v=2" />
   <link rel="stylesheet" href="motion.css?v=1" />
   <script src="motion.js?v=1" defer></script>
-  <script src="math_render.js"></script>
+  <script src="math_render.js?v=2"></script>
 </head>
 <body class="exam">
 
@@ -405,13 +405,13 @@
 </div>
 
 <script src="https://www.desmos.com/api/v1.10/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
-<script src="math_modules.js"></script>
-<script src="math_text.js"></script>
-<script src="math_explain.js"></script>
-<script src="hardbank.js"></script>
-<script src="mathdrills.js"></script>
-<script src="past.js?v=1"></script>
-<script>if (new URLSearchParams(location.search).get('test') === 'dojo') document.write('<script src="desmosdojo.js?v=1"><\/script>');</script>
+<script src="math_modules.js?v=2"></script>
+<script src="math_text.js?v=2"></script>
+<script src="math_explain.js?v=2"></script>
+<script src="hardbank.js?v=2"></script>
+<script src="mathdrills.js?v=2"></script>
+<script src="past.js?v=2"></script>
+<script>if (new URLSearchParams(location.search).get('test') === 'dojo') document.write('<script src="desmosdojo.js?v=1"><\/script><script src="dojobank.js?v=1"><\/script>');</script>
 <script src="exam.js?v=1"></script>
 <script src="coach.js?v=1"></script>
 <script>
@@ -437,7 +437,8 @@ const sectionTitle = HARD_MODE ? `Math: Hard Set ${modId}`
 const contextLabel = `Math · ${testLabel} · ${modWord} ${modId}`; // the Report form's context and the title's tooltip
 window.SATReportContext = () => ({ module: contextLabel });
 
-// Desmos Dojo: the set's questions from math_modules.js, and the method box shown before the explanation.
+// Desmos Dojo: the set's questions (dojobank.js adds them to MATH_MODULES for a Dojo set only), and the method box
+// shown before the explanation.
 function dojoQuestions() {
   if (!dojoSet) return [];
   const byId = {};
