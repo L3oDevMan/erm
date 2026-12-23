@@ -16,26 +16,26 @@
 
    Nothing secret lives in this file. Settings are read from the Worker's own variables and secrets
    (see README.md): SEPAY_WEBHOOK_SECRET or SEPAY_API_KEY, SEPAY_BANK_ACCOUNT, SEPAY_BANK_CODE,
-   SEPAY_ACCOUNT_NAME, STORE_OPEN, PLANS_ON_SALE, the four prices (PRICE_PRO_MONTH, PRICE_PRO_YEAR,
-   PRICE_PRO_AI_MONTH, PRICE_PRO_AI_YEAR), SELLER_NAME.
+   SEPAY_ACCOUNT_NAME, STORE_OPEN, PLANS_ON_SALE, the six prices (PRICE_PRO_MONTH, PRICE_PRO_6MONTH,
+   PRICE_PRO_YEAR, PRICE_PRO_AI_MONTH, PRICE_PRO_AI_6MONTH, PRICE_PRO_AI_YEAR), SELLER_NAME.
 
-   Plans: 'pro' is SATLab Pro, 'proai' is SATLab Pro + AI (which includes Pro). Each is sold for 1 month or for 1 year. */
+   Plans: 'pro' is SATLab Pro, 'proai' is SATLab Pro + AI (which includes Pro). Each is sold for 1 month, 6 months or 1 year. */
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I: easy to read and type
 const CODE_LEN = 8;
 const ADMIN_SHA256_DEFAULT = '2f41ff8131a14fa60c632276c0cd7b7e9411caf00e92373f04bc93dfecded19a'; // same hash as plan.js
 const PLAN_COL = { pro: 'pro_until', proai: 'proai_until' };
-// The prices, in đồng, unless the Worker's settings give others. One payment buys 1 month or 12 months; nothing renews by itself.
-const PRICES = { pro: { month: 49000, year: 490000 }, proai: { month: 105000, year: 1050000 } }; // a year costs 10 months
+// The prices, in đồng, unless the Worker's settings give others. One payment buys 1, 6 or 12 months; nothing renews by itself.
+const PRICES = { pro: { month: 49000, half: 245000, year: 490000 }, proai: { month: 105000, half: 525000, year: 1050000 } }; // 6 months cost 5, a year costs 10
 
 function posInt(v, d) { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : d; }
 
-// A plan's two lengths. The first is the one an order gets when it names none.
-function terms(month, year) { return [{ months: 1, amount: month }, { months: 12, amount: year }]; }
+// A plan's three lengths. The first is the one an order gets when it names none.
+function terms(month, half, year) { return [{ months: 1, amount: month }, { months: 6, amount: half }, { months: 12, amount: year }]; }
 
 function settings(env) {
-  const pro = terms(posInt(env.PRICE_PRO_MONTH, PRICES.pro.month), posInt(env.PRICE_PRO_YEAR, PRICES.pro.year));
-  const proai = terms(posInt(env.PRICE_PRO_AI_MONTH, PRICES.proai.month), posInt(env.PRICE_PRO_AI_YEAR, PRICES.proai.year));
+  const pro = terms(posInt(env.PRICE_PRO_MONTH, PRICES.pro.month), posInt(env.PRICE_PRO_6MONTH, PRICES.pro.half), posInt(env.PRICE_PRO_YEAR, PRICES.pro.year));
+  const proai = terms(posInt(env.PRICE_PRO_AI_MONTH, PRICES.proai.month), posInt(env.PRICE_PRO_AI_6MONTH, PRICES.proai.half), posInt(env.PRICE_PRO_AI_YEAR, PRICES.proai.year));
   const onSale = String(env.PLANS_ON_SALE || 'pro').split(',').map(s => s.trim().toLowerCase());
   const missing = [];
   if (!env.DB) missing.push('DB');
@@ -221,7 +221,7 @@ async function createOrder(req, env, c, cors, now) {
   try { body = await req.json(); } catch (e) {}
   const plan = c.plans[String((body && body.plan) || '')];
   if (!plan || !plan.onSale) return json({ error: 'Gói này chưa mở bán.', code: 'not-on-sale' }, 409, cors);
-  // Which length: the one asked for, or the first when the page names none (a page from before the two lengths).
+  // Which length: the one asked for, or the first when the page names none (a page from before the lengths).
   const asked = body && body.months != null ? parseInt(body.months, 10) : plan.terms[0].months;
   const term = plan.terms.find(x => x.months === asked);
   if (!term) return json({ error: 'Gói này không bán theo thời hạn đó.', code: 'no-such-length' }, 400, cors);

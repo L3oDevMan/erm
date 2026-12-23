@@ -84,7 +84,7 @@ const env = makeEnv();
   ok(c.data.ready === true, 'open store: ready');
   ok(c.data.plans.find(p => p.id === 'pro').onSale === true && c.data.plans.find(p => p.id === 'proai').onSale === false, 'only SATLab Pro on sale by default');
   const terms = id => c.data.plans.find(p => p.id === id).terms.map(t => t.months + ':' + t.amount).join(' ');
-  ok(terms('pro') === '1:49000 12:490000' && terms('proai') === '1:105000 12:1050000', 'each plan is sold for 1 month or 1 year, at the default prices');
+  ok(terms('pro') === '1:49000 6:245000 12:490000' && terms('proai') === '1:105000 6:525000 12:1050000', 'each plan is sold for 1 month, 6 months or 1 year, at the default prices');
   ok(c.data.plans.find(p => p.id === 'pro').amount === 49000 && c.data.plans.find(p => p.id === 'pro').months === 1, 'a page from before the two lengths is told the 1-month price');
   ok(c.res.headers.get('Access-Control-Allow-Origin') === 'https://satlaboratory.com', 'CORS: the site may call');
   ok(!(await call(env, 'GET', '/api/pay/config', { origin: 'https://evil.test' })).res.headers.get('Access-Control-Allow-Origin'), 'CORS: other sites may not');
@@ -198,10 +198,11 @@ let order;
 
 // ── Both plans on sale, API key mode, prices from settings ──────
 {
-  const e = makeEnv({ PLANS_ON_SALE: 'pro, proai', SEPAY_WEBHOOK_SECRET: undefined, SEPAY_API_KEY: 'key-not-real', PRICE_PRO_AI_MONTH: '500000', PRICE_PRO_YEAR: '400000', PAY_CODE_PREFIX: 'satlab' });
+  const e = makeEnv({ PLANS_ON_SALE: 'pro, proai', SEPAY_WEBHOOK_SECRET: undefined, SEPAY_API_KEY: 'key-not-real', PRICE_PRO_AI_MONTH: '500000', PRICE_PRO_YEAR: '400000', PRICE_PRO_6MONTH: '222000', PAY_CODE_PREFIX: 'satlab' });
   const o = (await call(e, 'POST', '/api/pay/order', { token: 'tok-ann', body: { plan: 'proai' } })).data.order;
   ok(o.amount === 500000 && o.months === 1 && /^SATLAB[A-Z2-9]{8}$/.test(o.code), 'price and prefix come from settings');
   ok((await call(e, 'POST', '/api/pay/order', { token: 'tok-bo', body: { plan: 'pro', months: 12 } })).data.order.amount === 400000, 'the year\'s price comes from settings too');
+  ok((await call(e, 'POST', '/api/pay/order', { token: 'tok-bo', body: { plan: 'pro', months: 6 } })).data.order.amount === 222000, 'and so does the 6-month price');
   ok((await sepay(e, { transferAmount: 500000, content: o.code }, { headers: { Authorization: 'Apikey nope' } })).status === 401, 'wrong API key refused');
   const before = clock;
   await sepay(e, { transferAmount: 500000, content: o.code }, { headers: { Authorization: 'Apikey key-not-real' } });
@@ -248,7 +249,7 @@ let order;
   ok((await call(noDb, 'GET', '/api/pay/me', { token: 'tok-bo' })).data.plan === 'free', 'no database yet: everyone is free, nothing breaks');
 }
 
-// ── The two lengths ─────────────────────────────────────────────
+// ── The three lengths ───────────────────────────────────────────
 {
   tokens['tok-fi'] = 'fi@example.test';
   const e = makeEnv();
@@ -257,8 +258,12 @@ let order;
   ok(m.amount === 49000 && m.months === 1, 'a 1-month order costs the month price');
   const y = (await call(e, 'POST', '/api/pay/order', { token: 'tok-fi', body: { plan: 'pro', months: 12 } })).data.order;
   ok(y.code !== m.code && y.amount === 490000 && y.months === 12, 'a 1-year order is its own order, at the year price');
-  const six = await call(e, 'POST', '/api/pay/order', { token: 'tok-fi', body: { plan: 'pro', months: 6 } });
-  ok(six.status === 400 && six.data.code === 'no-such-length', 'there is no 6-month plan any more');
+  const six = (await call(e, 'POST', '/api/pay/order', { token: 'tok-fi', body: { plan: 'pro', months: 6 } })).data.order;
+  ok(six.code !== m.code && six.code !== y.code && six.amount === 245000 && six.months === 6, 'a 6-month order is its own order, at the 6-month price');
+  const three = await call(e, 'POST', '/api/pay/order', { token: 'tok-fi', body: { plan: 'pro', months: 3 } });
+  ok(three.status === 400 && three.data.code === 'no-such-length', 'a length that is not sold is refused');
+  const cfg = (await call(e, 'GET', '/api/pay/config')).data.plans;
+  ok(JSON.stringify(cfg.find(p => p.id === 'pro').terms) === JSON.stringify([{ months: 1, amount: 49000 }, { months: 6, amount: 245000 }, { months: 12, amount: 490000 }]) && JSON.stringify(cfg.find(p => p.id === 'proai').terms.map(t => t.amount)) === '[105000,525000,1050000]', 'the page is told all three lengths of each plan');
   await sepay(e, { transferAmount: 49000, content: m.code });
   const month = new Date(start); month.setUTCMonth(month.getUTCMonth() + 1);
   ok(Date.parse((await plan(e, 'tok-fi')).proUntil) === month.getTime(), 'a paid month opens Pro for 1 month');
@@ -267,6 +272,9 @@ let order;
   await sepay(e, { transferAmount: 441000, content: y.code });
   const both = new Date(month); both.setUTCFullYear(both.getUTCFullYear() + 1);
   ok(Date.parse((await plan(e, 'tok-fi')).proUntil) === both.getTime(), 'the year is added after the month');
+  await sepay(e, { transferAmount: 245000, content: six.code });
+  const all = new Date(both); all.setUTCMonth(all.getUTCMonth() + 6);
+  ok(Date.parse((await plan(e, 'tok-fi')).proUntil) === all.getTime(), 'and the 6 months after the year');
 }
 
 // ── A logins server that refuses callers who don't say which page they come from ──

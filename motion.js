@@ -80,7 +80,8 @@
   // ── 2. Reveal ───────────────────────────────────────────────
   var BLOCKS = '.areas > h2, .area-grid > li, .mod-grid > .mod-card, .tests-list, .sec-label, .countdown-widget, .setting-row, .settings-section, ' +
     '.overview, .domain-row, .pr-grid > *, .wd-stat, .wd-w, .wd-card, .wd-again, .fd-section, .fd-card, .hist-row, ' +
-    '.module-result-card, .total-score-card, .dom-break, .rev-list, .plan-option, .site-footer';
+    '.module-result-card, .total-score-card, .dom-break, .rev-list, .plan-option, .site-footer, ' +
+    '.pr-inc, .pr-list > li, .pr-today, .pr-keep, .pr-save, .bl-sec';
   var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
   var io = null;
   function show(el) {
