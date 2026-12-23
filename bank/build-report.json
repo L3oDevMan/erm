@@ -1,0 +1,616 @@
+{
+ "source": "bank/satlab-questions.json",
+ "read": 5000,
+ "repaired": {
+  "thousands comma removed from an accepted answer": [
+   "SL-SSME-20261220-113",
+   "SL-SSME-20261220-138",
+   "SL-SSME-20261221-142",
+   "SL-SSME-20261221-158",
+   "SL-SSME-20261221-168"
+  ],
+  "table had no place marked; shown after the text": [
+   "SL-OVD-20261221-143",
+   "SL-TVDS-20261221-144",
+   "SL-PROB-20261221-142"
+  ],
+  "[BLANK] shown as a blank": [
+   "SL-COE-20261221-156"
+  ],
+  "wrong-answer note moved to the choice it describes": [
+   "SL-RS-20261221-159",
+   "SL-CTC-20261221-171"
+  ]
+ },
+ "leftOut": [
+  {
+   "id": "SL-LF-20261220-56",
+   "why": "same text as SL-LF-20261219-36"
+  },
+  {
+   "id": "SL-EE-20261220-58",
+   "why": "same text as SL-EE-20261219-36"
+  },
+  {
+   "id": "SL-EE-20261220-63",
+   "why": "same text as SL-EE-20261219-38"
+  },
+  {
+   "id": "SL-EE-20261220-67",
+   "why": "same text as SL-EE-20261219-32"
+  },
+  {
+   "id": "SL-NLES-20261220-56",
+   "why": "same text as SL-NLES-20261219-26"
+  },
+  {
+   "id": "SL-NLES-20261220-66",
+   "why": "same text as SL-NLES-20261219-31"
+  },
+  {
+   "id": "SL-NLES-20261220-67",
+   "why": "same text as SL-NLES-20261219-21"
+  },
+  {
+   "id": "SL-NLF-20261220-56",
+   "why": "same text as SL-NLF-20261219-26"
+  },
+  {
+   "id": "SL-NLF-20261220-58",
+   "why": "same text as SL-NLF-20261219-18"
+  },
+  {
+   "id": "SL-PCT-20261220-67",
+   "why": "same text as SL-PCT-20261218-6"
+  },
+  {
+   "id": "SL-PROB-20261220-56",
+   "why": "same text as SL-PROB-20261219-36"
+  },
+  {
+   "id": "SL-AV-20261220-68",
+   "why": "same text as SL-AV-20261219-33"
+  },
+  {
+   "id": "SL-RTT-20261219-21",
+   "why": "same text as SL-RTT-20261218-6"
+  },
+  {
+   "id": "SL-CIR-20261220-56",
+   "why": "same text as SL-CIR-20261219-41"
+  },
+  {
+   "id": "SL-CIR-20261220-71",
+   "why": "same text as SL-CIR-20261220-51"
+  },
+  {
+   "id": "SL-NLF-20261220-71",
+   "why": "same text as SL-NLF-20261218-1"
+  },
+  {
+   "id": "SL-RTT-20261220-76",
+   "why": "same text as SL-RTT-20261218-11"
+  },
+  {
+   "id": "SL-SLE-20261220-86",
+   "why": "same text as SL-SLE-20261218-11"
+  },
+  {
+   "id": "SL-RRU-20261220-82",
+   "why": "same text as SL-RRU-20261220-73"
+  },
+  {
+   "id": "SL-BD-20261220-92",
+   "why": "same text as SL-BD-20261219-17"
+  },
+  {
+   "id": "SL-SLE-20261220-91",
+   "why": "same text as SL-SLE-20261220-81"
+  },
+  {
+   "id": "SL-AV-20261220-86",
+   "why": "same text as SL-AV-20261220-76"
+  },
+  {
+   "id": "SL-LETV-20261220-96",
+   "why": "same text as SL-LETV-20261219-26"
+  },
+  {
+   "id": "SL-RTT-20261220-96",
+   "why": "same text as SL-RTT-20261218-11"
+  },
+  {
+   "id": "SL-LF-20261220-114",
+   "why": "same text as SL-LF-20261220-87"
+  },
+  {
+   "id": "SL-NLES-20261221-161",
+   "why": "same text as SL-NLES-20261220-136"
+  },
+  {
+   "id": "SL-LF-20261221-168",
+   "why": "same text as SL-LF-20261220-83"
+  },
+  {
+   "id": "SL-NLES-20261221-166",
+   "why": "same text as SL-NLES-20261220-71"
+  }
+ ],
+ "notes": [],
+ "kept": 4972,
+ "readingAndWriting": 1753,
+ "math": 3219,
+ "rwTests": 8,
+ "rwInTests": 864,
+ "rwPool": 889,
+ "mathTests": 15,
+ "mathInTests": 1320,
+ "mathPool": 1899,
+ "byDifficulty": {
+  "Easy": 1413,
+  "Medium": 1564,
+  "Hard": 997,
+  "Extremely Hard": 998
+ },
+ "bySkill": {
+  "Central Ideas and Details": 176,
+  "Command of Evidence": 176,
+  "Inferences": 176,
+  "Words in Context": 176,
+  "Text Structure and Purpose": 175,
+  "Cross-Text Connections": 175,
+  "Rhetorical Synthesis": 175,
+  "Transitions": 175,
+  "Boundaries": 174,
+  "Form, Structure, and Sense": 175,
+  "Linear equations in one variable": 176,
+  "Linear functions": 173,
+  "Linear equations in two variables": 169,
+  "Systems of two linear equations in two variables": 168,
+  "Linear inequalities in one or two variables": 170,
+  "Equivalent expressions": 167,
+  "Nonlinear equations in one variable and systems of equations in two variables": 166,
+  "Nonlinear functions": 168,
+  "Ratios, rates, proportional relationships, and units": 170,
+  "Percentages": 169,
+  "One-variable data: distributions and measures of center and spread": 170,
+  "Two-variable data: models and scatterplots": 170,
+  "Probability and conditional probability": 169,
+  "Inference from sample statistics and margin of error": 170,
+  "Evaluating statistical claims: observational studies and experiments": 170,
+  "Area and volume": 169,
+  "Lines, angles, and triangles": 170,
+  "Right triangles and trigonometry": 167,
+  "Circles": 168
+ },
+ "freeResponse": 998,
+ "tables": 106,
+ "figuresInWordsOnly": [
+  "SL-COE-20261213-3",
+  "SL-TVDS-20261220-136",
+  "SL-AV-20261221-139",
+  "SL-TVDS-20261221-141",
+  "SL-LAT-20261221-142",
+  "SL-LAT-20261221-143",
+  "SL-LAT-20261221-144",
+  "SL-RTT-20261221-143",
+  "SL-RTT-20261221-145",
+  "SL-CIR-20261221-145",
+  "SL-AV-20261221-144",
+  "SL-TVDS-20261221-146",
+  "SL-TVDS-20261221-151",
+  "SL-TVDS-20261221-156",
+  "SL-TVDS-20261221-161",
+  "SL-LAT-20261221-162",
+  "SL-LAT-20261221-165",
+  "SL-RTT-20261221-165",
+  "SL-CIR-20261221-165",
+  "SL-TVDS-20261221-166",
+  "SL-TVDS-20261221-167",
+  "SL-TVDS-20261221-170",
+  "SL-LAT-20261221-166",
+  "SL-LAT-20261221-167",
+  "SL-LAT-20261221-169",
+  "SL-LAT-20261221-170",
+  "SL-CIR-20261221-170"
+ ],
+ "underlined": 102,
+ "freeResponsePerMathModule": {
+  "5": 51,
+  "6": 9
+ },
+ "drillSizes": {
+  "words-in-context": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14
+  ],
+  "text-structure-and-purpose": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14,
+   14
+  ],
+  "cross-text-connections": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14,
+   14
+  ],
+  "central-ideas-and-details": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14
+  ],
+  "command-of-evidence": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14
+  ],
+  "inferences": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14
+  ],
+  "boundaries": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14
+  ],
+  "form-structure-and-sense": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14,
+   14
+  ],
+  "transitions": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14,
+   14
+  ],
+  "rhetorical-synthesis": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14,
+   14
+  ]
+ },
+ "mathDrillSizes": {
+  "linear-equations-in-one-variable": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14
+  ],
+  "linear-functions": [
+   15,
+   15,
+   15,
+   15,
+   15,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14,
+   14
+  ],
+  "linear-equations-in-two-variables": [
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "systems-of-two-linear-equations-in-two-variables": [
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "linear-inequalities-in-one-or-two-variables": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "equivalent-expressions": [
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "nonlinear-equations-in-one-variable-and-systems-of-equations-in-two-variables": [
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "nonlinear-functions": [
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "ratios-rates-proportional-relationships-and-units": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "percentages": [
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "one-variable-data-distributions-and-measures-of-center-and-spread": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "two-variable-data-models-and-scatterplots": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "probability-and-conditional-probability": [
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "inference-from-sample-statistics-and-margin-of-error": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "evaluating-statistical-claims-observational-studies-and-experiments": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "area-and-volume": [
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "lines-angles-and-triangles": [
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "right-triangles-and-trigonometry": [
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "circles": [
+   16,
+   16,
+   16,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
+  ]
+ },
+ "rwFiles": 152
+}
