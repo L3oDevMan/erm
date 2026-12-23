@@ -163,7 +163,7 @@
         <form class="pa-form" id="pa-form">
           <label>Account email <input type="email" id="pa-email" required autocomplete="off" /></label>
           <label>Plan <select id="pa-plan"><option value="pro">SATLab Pro</option><option value="proai">SATLab Pro + AI</option></select></label>
-          <label>Months <input type="number" id="pa-months" min="0" max="36" value="6" required /></label>
+          <label>Months <input type="number" id="pa-months" min="0" max="36" value="1" required /></label>
           <button type="submit">Apply</button>
         </form>
         <div class="ad-msg" id="pa-msg" role="status"></div>
@@ -256,7 +256,7 @@
       }
       const st = r.data.store;
       status.innerHTML = st.ready
-        ? '<span>The store is</span> <span class="ad-pill">Open</span> <span>On sale: ' + esc(st.plans.filter(p => p.onSale).map(p => p.name + ' ' + vnd(p.amount) + ' / ' + p.months + ' months').join(', ') || 'nothing') + '</span>'
+        ? '<span>The store is</span> <span class="ad-pill">Open</span> <span>On sale: ' + esc(st.plans.filter(p => p.onSale).map(p => p.name + ' ' + (p.terms || [p]).map(t => vnd(t.amount) + ' / ' + (t.months === 12 ? '1 year' : t.months + ' mo')).join(' or ')).join(', ') || 'nothing') + '</span>'
         : '<span>The store is</span> <span class="ad-pill is-free">Closed</span> <span>Students see no SATLab Pro page and can\u2019t pay.</span>';
       const items = Object.keys(SETTINGS).map(k => '<li class="' + (st.missing.indexOf(k) < 0 ? 'is-ok' : '') + '"><span>' + SETTINGS[k] + '</span></li>');
       items.push('<li class="' + (st.webhookAuth === 'hmac' ? 'is-ok' : '') + '"><span>SePay\u2019s calls are checked by ' + (st.webhookAuth === 'hmac' ? 'signature (HMAC-SHA256)' : st.webhookAuth === 'apikey' ? 'API key. A signature (HMAC-SHA256) is safer: choose it in SePay and save its secret as <code>SEPAY_WEBHOOK_SECRET</code>' : 'nothing yet') + '</span></li>');
