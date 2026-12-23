@@ -244,6 +244,27 @@ let order;
   ok((await call(noDb, 'GET', '/api/pay/me', { token: 'tok-bo' })).data.plan === 'free', 'no database yet: everyone is free, nothing breaks');
 }
 
+// ── A logins server that refuses callers who don't say which page they come from ──
+// The live one answered 403 to every login check from this Worker on Dec 23, 2026, so signed-in students were told to sign in.
+{
+  tokens['tok-cy'] = 'cy@example.test';
+  const strict = { fetch: async req => (req.headers.get('Origin') === 'https://satlaboratory.com' ? AUTH.fetch(req) : new Response('Forbidden', { status: 403 })) };
+  const e = makeEnv({ AUTH: strict });
+  const o = await call(e, 'POST', '/api/pay/order', { token: 'tok-cy', body: { plan: 'pro' } });
+  ok(o.status === 200 && !!(o.data && o.data.order), 'logins server that wants the page it is asked from: a signed-in student can order');
+  tokens['tok-di'] = 'di@example.test';
+  ok((await call(e, 'GET', '/api/pay/me', { token: 'tok-di', origin: 'https://evil.test' })).status === 401, 'another site\'s origin is not passed on');
+  // Still refused: the refusal is kept where the owner can read it, so the cause is not a guess next time.
+  tokens['tok-ed'] = 'ed@example.test';
+  clock += 61000; // refusals are recorded at most once a minute
+  const e2 = makeEnv({ AUTH: { fetch: async () => new Response('Forbidden: caller not allowed', { status: 403, headers: { 'Content-Type': 'text/plain' } }) } });
+  ok((await call(e2, 'GET', '/api/pay/me', { token: 'tok-ed' })).status === 401, 'refused login check: the student is asked to sign in');
+  let row = null; try { row = e2.DB.raw.prepare("SELECT value FROM notes WHERE key = 'auth_refusal'").get(); } catch (err) {}
+  const note = row ? JSON.parse(row.value) : {};
+  ok(note.status === 403 && note.body === 'Forbidden: caller not allowed', 'refused login check: status and reason are recorded');
+  ok(!JSON.stringify(note).includes('tok-ed'), 'the record holds no login token');
+}
+
 Date.now = realNow;
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
