@@ -238,7 +238,7 @@
     if (!until) { $('bl-plan-line').textContent = 'Gói thử của admin, chỉ có trên trình duyệt này.'; return; }
     var left = Math.ceil((until.getTime() - Date.now()) / 864e5);
     $('bl-plan-line').innerHTML = 'Dùng đến <b>' + esc(day(until)) + '</b>' + (left <= 30 ? ' (còn ' + left + ' ngày)' : '') + '. Gói không tự gia hạn: hết hạn thì tài khoản trở về bản miễn phí.';
-    if (onSale) { btn.hidden = false; btn.href = 'premium.html'; btn.textContent = 'Gia hạn'; } // the plan page is where 1 month or 1 year is picked
+    if (onSale) { btn.hidden = false; btn.href = 'premium.html'; btn.textContent = 'Gia hạn'; } // the plan page is where the length is picked
   }
 
   // ── Invoices ───────────────────────────────────────────────────

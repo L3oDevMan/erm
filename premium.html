@@ -17,7 +17,7 @@
   <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SATLab Pro</title>
-  <meta name="description" content="SATLab Pro: gói học SAT mua theo tháng hoặc theo năm, thanh toán bằng chuyển khoản." />
+  <meta name="description" content="SATLab Pro: gói học SAT mua 1 tháng, 6 tháng hoặc 1 năm, thanh toán bằng chuyển khoản." />
   <link rel="icon" type="image/svg+xml" href="brand/satlab-icon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png" />
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" />
@@ -51,12 +51,12 @@
     .pr-desc { margin-top: 8px; font-size: 14.5px; line-height: 1.5; color: var(--muted); min-height: 44px; }
 
     .pr-price { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
-    /* 1 month or 1 year: the buyer picks, and the price block and button follow */
-    .pr-terms { display: inline-grid; grid-auto-flow: column; gap: 4px; margin-bottom: 16px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--band); }
-    .pr-term { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font: 600 14px/1.2 var(--font-ui); cursor: pointer; transition: background .15s, color .15s; }
+    /* 1 month, 6 months or 1 year: the buyer picks, and the price block and button follow */
+    .pr-terms { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-bottom: 16px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--band); }
+    .pr-term { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 8px 4px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font: 600 14px/1.2 var(--font-ui); cursor: pointer; transition: background .15s, color .15s; }
     .pr-term[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
     .pr-term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .pr-term-tag { padding: 1px 7px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 11.5px; white-space: nowrap; }
+    .pr-term-tag { padding: 1px 6px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 11px; white-space: nowrap; }
     .pr-was { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--faint); }
     .pr-was s { text-decoration-thickness: 1.5px; }
     .pr-off { padding: 2px 8px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); font-weight: 700; font-size: 12.5px; }
@@ -182,7 +182,7 @@
   <main class="pr-wrap">
     <div class="pr-kicker">SATLab Pro</div>
     <h1 class="pr-title">Chọn gói học của bạn</h1>
-    <p class="pr-sub">Mua theo tháng, hoặc trả một lần cho cả năm. Toàn bộ bản miễn phí vẫn giữ nguyên, gói nào cũng mở thêm công cụ để học nhanh hơn.</p>
+    <p class="pr-sub">Mua 1 tháng, 6 tháng, hoặc trả một lần cho cả năm. Toàn bộ bản miễn phí vẫn giữ nguyên, gói nào cũng mở thêm công cụ để học nhanh hơn.</p>
     <div class="pr-code">Ưu đãi sớm −30% với mã <b>EARLYBIRD30</b></div>
     <div><div class="pr-mine" id="pr-mine" hidden></div></div>
     <p class="pr-bill" data-billing-link hidden><a href="billing.html">Hóa đơn và lịch sử thanh toán</a></p>
@@ -194,7 +194,7 @@
         <h2 class="pr-name" id="p1">SATLab Pro</h2>
         <p class="pr-desc">Từ vựng nền tảng, luyện Desmos và ôn lại lỗi sai, có chấm ngay</p>
         <div class="pr-price">
-          <div class="pr-terms" role="group" aria-label="Thời hạn"><button class="pr-term" type="button" data-months="1" aria-pressed="true">1 tháng</button><button class="pr-term" type="button" data-months="12" aria-pressed="false">1 năm <span class="pr-term-tag">2 tháng miễn phí</span></button></div>
+          <div class="pr-terms" role="group" aria-label="Thời hạn"><button class="pr-term" type="button" data-months="1" aria-pressed="true">1 tháng</button><button class="pr-term" type="button" data-months="6" aria-pressed="false">6 tháng <span class="pr-term-tag">Tặng 1 tháng</span></button><button class="pr-term" type="button" data-months="12" aria-pressed="false">1 năm <span class="pr-term-tag">Tặng 2 tháng</span></button></div>
           <div class="pr-was"><s>70.000đ</s><span class="pr-off">−30% EARLYBIRD30</span></div>
           <div class="pr-now"><span class="only">Chỉ</span><b>49.000đ</b><span>/tháng</span></div>
           <div class="pr-once"><b>49.000đ</b> trả một lần · 1 tháng</div>
@@ -218,7 +218,7 @@
         <h2 class="pr-name" id="p2">SATLab Pro + AI</h2>
         <p class="pr-desc">Mọi thứ trong SATLab Pro, kèm gia sư AI và kế hoạch học cá nhân</p>
         <div class="pr-price">
-          <div class="pr-terms" role="group" aria-label="Thời hạn"><button class="pr-term" type="button" data-months="1" aria-pressed="true">1 tháng</button><button class="pr-term" type="button" data-months="12" aria-pressed="false">1 năm <span class="pr-term-tag">2 tháng miễn phí</span></button></div>
+          <div class="pr-terms" role="group" aria-label="Thời hạn"><button class="pr-term" type="button" data-months="1" aria-pressed="true">1 tháng</button><button class="pr-term" type="button" data-months="6" aria-pressed="false">6 tháng <span class="pr-term-tag">Tặng 1 tháng</span></button><button class="pr-term" type="button" data-months="12" aria-pressed="false">1 năm <span class="pr-term-tag">Tặng 2 tháng</span></button></div>
           <div class="pr-was"><s>150.000đ</s><span class="pr-off">−30% EARLYBIRD30</span></div>
           <div class="pr-now"><span class="only">Chỉ</span><b>105.000đ</b><span>/tháng</span></div>
           <div class="pr-once"><b>105.000đ</b> trả một lần · 1 tháng</div>
@@ -315,18 +315,18 @@
   var ARROW = ' <span aria-hidden="true">→</span>';
   function offer(id) { for (var i = 0; i < store.plans.length; i++) if (store.plans[i].id === id) return store.plans[i]; return null; }
 
-  // ── 1 month or 1 year ──────────────────────────────────────────
+  // ── 1 month, 6 months or 1 year ──────────────────────────────────────────
   var picked = {}; // plan id → months the buyer picked on its card
   function span(months) { return months === 12 ? '1 năm' : months + ' tháng'; }
-  // The lengths the payment Worker sells a plan for. A Worker from before the two lengths names one price and length.
+  // The lengths the payment Worker sells a plan for. A Worker from before the lengths names one price and length.
   function termsOf(o) { return o && o.terms && o.terms.length ? o.terms : (o && o.amount ? [{ months: o.months, amount: o.amount }] : []); }
   function termOf(o, months) { var t = termsOf(o); for (var i = 0; i < t.length; i++) if (t[i].months === months) return t[i]; return t[0] || null; }
-  // What a year saves against twelve single months: whole months free, or a percentage.
-  function yearSaving(o, year) {
+  // What a longer length saves against the same months bought one at a time: whole months free, or a percentage.
+  function saving(o, t) {
     var m = termOf(o, 1);
-    if (!m || m.months !== 1 || !year || year.months !== 12 || m.amount * 12 <= year.amount) return null;
-    var free = (m.amount * 12 - year.amount) / m.amount;
-    return { full: m.amount * 12, text: free === Math.round(free) ? free + ' tháng miễn phí' : '−' + Math.round((1 - year.amount / (m.amount * 12)) * 100) + '%' };
+    if (!m || m.months !== 1 || !t || t.months < 2 || m.amount * t.months <= t.amount) return null;
+    var full = m.amount * t.months, free = (full - t.amount) / m.amount, pct = '−' + Math.round((1 - t.amount / full) * 100) + '%';
+    return free === Math.round(free) ? { full: full, text: free + ' tháng miễn phí', tag: 'Tặng ' + free + ' tháng' } : { full: full, text: pct, tag: pct };
   }
   cards.forEach(function (card) { card._was = card.querySelector('.pr-was').innerHTML; card._month = card.dataset.amount; }); // the page's own launch-price line, for 1 month
   function showTerm(card, o) {
@@ -336,10 +336,10 @@
     var box = card.querySelector('.pr-terms'), was = card.querySelector('.pr-was'), now = card.querySelector('.pr-now');
     box.hidden = list.length < 2;
     box.innerHTML = list.map(function (x) {
-      var save = yearSaving(o, x);
-      return '<button class="pr-term" type="button" data-months="' + x.months + '" aria-pressed="' + (x.months === t.months) + '">' + span(x.months) + (save ? ' <span class="pr-term-tag">' + save.text + '</span>' : '') + '</button>';
+      var save = saving(o, x);
+      return '<button class="pr-term" type="button" data-months="' + x.months + '" aria-pressed="' + (x.months === t.months) + '">' + span(x.months) + (save ? ' <span class="pr-term-tag">' + save.tag + '</span>' : '') + '</button>';
     }).join('');
-    var save = yearSaving(o, t);
+    var save = saving(o, t);
     if (t.months === 1 && String(t.amount) === card._month) { was.hidden = false; was.innerHTML = card._was; } // the launch price the page was written with
     else if (save) { was.hidden = false; was.innerHTML = '<s>' + money(save.full) + '</s><span class="pr-off">' + save.text + '</span>'; }
     else was.hidden = true;

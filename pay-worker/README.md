@@ -9,12 +9,12 @@ store is closed: students see no SATLab Pro page and locked items say "Coming so
 
 ## How a payment goes
 
-1. A logged-in student picks 1 month or 1 year and presses a plan on the SATLab Pro page. The Worker makes an order with a short
+1. A logged-in student picks 1 month, 6 months or 1 year and presses a plan on the SATLab Pro page. The Worker makes an order with a short
    code such as `SLK7WQ2M9P` and answers with the bank account, the amount and a QR picture.
 2. The student transfers the money with that code as the transfer note.
 3. SePay sees the transfer on the linked bank account and calls this Worker. The call is believed
    only with SePay's signature. If the note holds an order code and the full amount has arrived,
-   the account gets the plan for the length it bought, 1 month or 1 year. A later payment by the same account adds to it.
+   the account gets the plan for the length it bought: 1 month, 6 months or 1 year. A later payment by the same account adds to it.
 4. The page, which has been asking every few seconds, shows "Đã nhận thanh toán".
 5. The payment appears on the student's billing page as an invoice, with a receipt they can print
    or save as a PDF. The receipt says it is not a VAT invoice.
@@ -67,13 +67,15 @@ Under the Worker's Settings > Variables and Secrets:
 | `SELLER_NAME` | Text | the seller's name printed on receipts (default `SATLab`) |
 | `STORE_OPEN` | Text | `true` opens the store. Set it last. Anything else closes it. |
 
-Prices, in đồng (each plan is sold for 1 month or for 1 year; a year costs 10 months by default):
+Prices, in đồng (each plan is sold for 1 month, 6 months or 1 year; by default 6 months cost 5 months and a year costs 10):
 
 | Name | Default | What it is |
 |---|---|---|
 | `PRICE_PRO_MONTH` | 49000 | SATLab Pro, 1 month |
+| `PRICE_PRO_6MONTH` | 245000 | SATLab Pro, 6 months |
 | `PRICE_PRO_YEAR` | 490000 | SATLab Pro, 1 year |
 | `PRICE_PRO_AI_MONTH` | 105000 | SATLab Pro + AI, 1 month |
+| `PRICE_PRO_AI_6MONTH` | 525000 | SATLab Pro + AI, 6 months |
 | `PRICE_PRO_AI_YEAR` | 1050000 | SATLab Pro + AI, 1 year |
 
 Optional:
