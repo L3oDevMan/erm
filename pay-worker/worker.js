@@ -100,7 +100,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS payments (tx_id TEXT PRIMARY KEY, order_code TEXT, amount INTEGER NOT NULL, content TEXT, gateway TEXT, tx_date TEXT, reference TEXT, received_at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS payments_order ON payments (order_code)`,
   `CREATE TABLE IF NOT EXISTS subs (email TEXT PRIMARY KEY, pro_until TEXT, proai_until TEXT, updated_at TEXT)`,
-  `CREATE TABLE IF NOT EXISTS grants (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, plan TEXT NOT NULL, months INTEGER NOT NULL, by_email TEXT NOT NULL, at TEXT NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS grants (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, plan TEXT NOT NULL, months INTEGER NOT NULL, by_email TEXT NOT NULL, at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS notes (key TEXT PRIMARY KEY, value TEXT, at TEXT)`
 ];
 const schemaDone = new WeakSet();
 async function db(env) {
@@ -151,11 +152,16 @@ async function whoAmI(req, env, c) {
   let res;
   try {
     const url = c.authApi + '/api/me';
+    // Say which SATLab page is asking, as the student's browser did: the account Worker refused (403) every check that came without it.
+    const headers = { Authorization: h };
+    const origin = req.headers.get('Origin') || '';
+    if (origin && c.origins.includes(origin)) headers.Origin = origin;
     // A service binding named AUTH (the account Worker) is the dependable way to call a Worker on the same Cloudflare account.
     res = env.AUTH && typeof env.AUTH.fetch === 'function'
-      ? await env.AUTH.fetch(new Request(url, { headers: { Authorization: h } }))
-      : await fetch(url, { headers: { Authorization: h } });
+      ? await env.AUTH.fetch(new Request(url, { headers }))
+      : await fetch(url, { headers });
   } catch (e) { return { status: 502 }; }
+  if (!res.ok) await noteRefusal(env, res);
   if (res.status === 401 || res.status === 403) return { status: 401 };
   if (!res.ok) return { status: 502 };
   let data = null;
@@ -165,6 +171,19 @@ async function whoAmI(req, env, c) {
   if (tokenCache.size > 500) tokenCache.clear();
   tokenCache.set(key, { email, until: Date.now() + 60000 });
   return { email };
+}
+// Keeps the account Worker's last refusal (status and the start of its answer, never a token) in the database,
+// at most once a minute, so the reason can be read instead of guessed.
+let refusalNoted = 0;
+async function noteRefusal(env, res) {
+  if (!env.DB || Date.now() - refusalNoted < 60000) return;
+  refusalNoted = Date.now();
+  try {
+    const body = (await res.clone().text()).slice(0, 300);
+    const value = JSON.stringify({ status: res.status, type: res.headers.get('Content-Type') || '', body });
+    await (await db(env)).prepare(`INSERT INTO notes (key, value, at) VALUES ('auth_refusal', ?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value, at = excluded.at`)
+      .bind(value, sqlTime(Date.now())).run();
+  } catch (e) {}
 }
 function authError(who, cors) {
   return who.status === 401

@@ -90,6 +90,13 @@ change `PAY_API` at the top of `plan.js`.
   pay it, or use SePay's test mode to simulate the transfer with the order code as the note.
   The page should turn to "Đã nhận thanh toán" and the order should read "paid" on the Admin page.
 
+## If signed-in students are told to sign in
+
+The Worker asks the account Worker who a login belongs to. When the account Worker refuses that question, the student
+sees the sign-in step. The Worker keeps the last refusal (status and the start of the answer, never a token) in the
+`notes` table under the key `auth_refusal`. On Dec 23, 2026 every such question was refused with 403; since then the
+Worker passes on the `Origin` of the SATLab page that asked.
+
 ## Checks
 
     node pay-worker/test.mjs
